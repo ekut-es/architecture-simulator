@@ -14,7 +14,6 @@ const props = defineProps({
         :id="props.baseId"
         tabindex="-1"
         :aria-labelledby="`${props.baseId}-label`"
-        aria-hidden="true"
     >
         <div :class="`modal-dialog modal-${props.modalSize}`">
             <div class="modal-content">
