@@ -17,7 +17,7 @@ const simulationStore = useToySimulationStore();
                     <td>ACCU</td>
                     <td>
                         {{
-                            simulationStore.registerTableEntries.get("accu")[
+                            simulationStore.registerTableEntries.accu[
                                 toySettings.registerRepresentation.value
                             ]
                         }}
@@ -27,7 +27,7 @@ const simulationStore = useToySimulationStore();
                     <td>PC</td>
                     <td>
                         {{
-                            simulationStore.registerTableEntries.get("pc")[
+                            simulationStore.registerTableEntries.pc[
                                 toySettings.registerRepresentation.value
                             ]
                         }}
@@ -37,7 +37,7 @@ const simulationStore = useToySimulationStore();
                     <td>IR</td>
                     <td>
                         {{
-                            simulationStore.registerTableEntries.get("ir")[
+                            simulationStore.registerTableEntries.ir[
                                 toySettings.registerRepresentation.value
                             ]
                         }}

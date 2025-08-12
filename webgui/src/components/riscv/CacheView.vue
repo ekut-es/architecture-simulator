@@ -63,16 +63,9 @@ const showLRU = computed(
     () => props.cacheSettings.replacement_strategy === "lru"
 );
 
-const misses = computed(() =>
-    String(
-        Number(props.cacheStats.get("accesses")) -
-            Number(props.cacheStats.get("hits"))
-    )
-);
-
 // address, settings
 const address = computed(() => {
-    const address = props.cacheStats.get("address");
+    const address = props.cacheStats.address;
     const numWordBits = 2;
     const numBlockBits = props.cacheSettings.num_block_bits;
     const numIndexBits = props.cacheSettings.num_index_bits;
@@ -100,6 +93,12 @@ const address = computed(() => {
     }
     return result;
 });
+
+function get_misses() {
+    return String(
+        Number(props.cacheStats.accesses) - Number(props.cacheStats.hits)
+    );
+}
 
 function updateCanvasSize() {
     canvasWidth.value = tablesWrapper.value.offsetWidth;
@@ -204,7 +203,7 @@ onMounted(() => {
                     }
                     // Make the correct cell green/red for hit/miss
                     if (tagCell !== null) {
-                        const hit = props.cacheStats.get("last_hit");
+                        const hit = props.cacheStats.last_hit;
                         const blockOffset = isNaN(targetBlockOffset)
                             ? 0
                             : targetBlockOffset;
@@ -241,10 +240,10 @@ onUnmounted(() => {
 <template>
     <div>
         <span class="badge text-bg-secondary me-3 stats-badge"
-            >Hits: {{ props.cacheStats.get("hits") }}</span
+            >Hits: {{ props.cacheStats.hits }}</span
         >
         <span class="badge text-bg-secondary mb-3 stats-badge"
-            >Misses: {{ misses }}</span
+            >Misses: {{ get_misses() }}</span
         >
         <div
             class="tables-vis-wrapper"
@@ -273,9 +272,9 @@ onUnmounted(() => {
             >
                 <div class="mb-1">
                     Address:
-                    <template v-if="props.cacheStats.get('address')">
+                    <template v-if="props.cacheStats.address">
                         <span
-                            v-if="props.cacheStats.get('last_hit')"
+                            v-if="props.cacheStats.last_hit"
                             class="badge archsim-cache-hit"
                         >
                             Hit

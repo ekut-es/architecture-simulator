@@ -11,14 +11,13 @@ const simulationStore = useRiscvSimulationStore();
 let additionalMessageGetter = () => {
     let message = "";
     if (simulationStore.dataCacheStats !== null) {
-        const hits = simulationStore.dataCacheStats.get("hits");
-        const misses = simulationStore.dataCacheStats.get("accesses") - hits;
+        const hits = simulationStore.dataCacheStats.hits;
+        const misses = simulationStore.dataCacheStats.accesses - hits;
         message += `Data Cache Hits: ${hits}\nData Cache Misses: ${misses}`;
     }
     if (simulationStore.instructionCacheStats !== null) {
-        const hits = simulationStore.instructionCacheStats.get("hits");
-        const misses =
-            simulationStore.instructionCacheStats.get("accesses") - hits;
+        const hits = simulationStore.instructionCacheStats.hits;
+        const misses = simulationStore.instructionCacheStats.accesses - hits;
         if (message !== "") {
             message += "\n";
         }
