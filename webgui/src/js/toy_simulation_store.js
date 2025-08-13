@@ -1,15 +1,17 @@
 import { reactive } from "vue";
 import { BaseSimulationStore } from "./base_simulation_store";
 
-let pyodide = null;
+import { pyodide } from "./load_pyodide";
 
-/**
- * Sets the local pyodide variable. Needed for creating ToySimulationStores.
- * @param {PyodideInterface} newPyodide The pyodide interface to use.
- */
-export function setPyodide(newPyodide) {
-    pyodide = newPyodide;
-}
+// let pyodide = null;
+
+// /**
+//  * Sets the local pyodide variable. Needed for creating ToySimulationStores.
+//  * @param {PyodideInterface} newPyodide The pyodide interface to use.
+//  */
+// export function setPyodide(newPyodide) {
+//     pyodide = newPyodide;
+// }
 
 let toySimulationStore = null;
 
@@ -32,8 +34,8 @@ export class ToySimulationStore extends BaseSimulationStore {
     /**
      * @param {PyodideInterface} pyodide The pyodide interface for interacting with python.
      */
-    constructor(pyodide) {
-        super(pyodide, pyodide.globals.get("get_toy_simulation"));
+    constructor() {
+        super(pyodide.globals.get("get_toy_simulation"));
         this.registerTableEntries = [];
         this.memoryTableEntries = [];
         /**

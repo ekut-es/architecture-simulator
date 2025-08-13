@@ -3,15 +3,7 @@ import { reactive } from "vue";
 import { BaseSimulationStore } from "./base_simulation_store";
 import { riscvSettings } from "./riscv_settings";
 
-let pyodide = null;
-
-/**
- * Sets the local pyodide variable. Needed for creating RiscvSimulationStores.
- * @param {PyodideInterface} newPyodide The pyodide interface to use.
- */
-export function setPyodide(newPyodide) {
-    pyodide = newPyodide;
-}
+import { pyodide } from "./load_pyodide";
 
 let riscvSimulationStore = null;
 
@@ -34,9 +26,9 @@ export class RiscvSimulationStore extends BaseSimulationStore {
     /**
      * @param {PyodideInterface} pyodide The pyodide interface for interacting with python.
      */
-    constructor(pyodide) {
+    constructor() {
         const getRiscvSimulation = pyodide.globals.get("get_riscv_simulation");
-        super(pyodide, () =>
+        super(() =>
             getRiscvSimulation(
                 riscvSettings.pipelineMode.value,
                 riscvSettings.dataHazardDetection.value,

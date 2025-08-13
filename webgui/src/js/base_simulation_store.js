@@ -1,3 +1,5 @@
+import { pyodide } from "./load_pyodide";
+
 /**
  * Base class for all simulation stores.
  *
@@ -9,15 +11,11 @@ export class BaseSimulationStore {
      * @param {PyodideInterface} pyodide The pyodide interface that will be used for interacting with the python code.
      * @param {function} simulationFactory A getter that will create a new python simulation object.
      */
-    constructor(pyodide, simulationFactory) {
+    constructor(simulationFactory) {
         /**
          * A getter that will create a new python simulation object.
          */
         this.simulationFactory = simulationFactory;
-        /**
-         * The pyodide interface that will be used for interacting with the python code.
-         */
-        this.pyodide = pyodide;
         /**
          * A PyProxy for the current python simulation object.
          */
@@ -179,7 +177,7 @@ export class BaseSimulationStore {
      * Updates `this.error` with the last python error.
      */
     updateLastPythonError() {
-        const getLastPythonError = this.pyodide.globals.get("get_last_error");
+        const getLastPythonError = pyodide.globals.get("get_last_error");
         this.error = this.toJsSafe(getLastPythonError());
     }
 

@@ -7,33 +7,10 @@ import { createApp } from "vue";
 
 import App from "./App.vue";
 import LoadingScreen from "@/components/LoadingScreen.vue";
-
 import * as bootstrap from "bootstrap";
-import { loadPyodide } from "pyodide";
 
+import { initializePyodide } from "./js/load_pyodide";
 import { globalSettings } from "./js/global_settings";
-
-import { setPyodide as setRiscvPyodide } from "@/js/riscv_simulation_store";
-import { setPyodide as setToyPyodide } from "@/js/toy_simulation_store";
-
-/**
- * Loads the pyodide runtime. Installs micropip and archsim.
- * Does the necessary python imports. Returns the pyodide Interface.
- *
- * @returns {PyodideInterface} The loaded pyodide interface.
- */
-async function initializePyodide() {
-    const pyodide = await loadPyodide({
-        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
-    });
-    await pyodide.loadPackage("micropip");
-    const micropip = pyodide.pyimport("micropip");
-    await micropip.install(architectureSimulatorPackageUrl);
-    await pyodide.runPython(`
-from architecture_simulator.gui.webgui import *
-`);
-    return pyodide;
-}
 
 /**
  * Returns the default ISA ('riscv' right now) or what was specified in the
@@ -65,11 +42,11 @@ async function main() {
     globalSettings.loadingStatus = "Loading pyodide...";
     try {
         // load pyodide
-        const pyodide = await initializePyodide();
+        const pyodide = await initializePyodide(
+            architectureSimulatorPackageUrl
+        );
         // initialize stuff
         globalSettings.loadingStatus = "Initializing...";
-        setToyPyodide(pyodide);
-        setRiscvPyodide(pyodide);
         globalSettings.setSelectedIsa(getDefaultIsa());
         // unmount the loading screen and mount the actual app
         globalSettings.loadingStatus = "Mounting the app...";
