@@ -374,7 +374,7 @@ class AND(RTypeInstruction):
 
 class ADDI(ITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="addi")
+        super().__init__(rd, rs1, imm, funct3=0b000, mnemonic="addi")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -397,7 +397,7 @@ class ADDI(ITypeInstruction):
 
 class SLTI(ITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="slti")
+        super().__init__(rd, rs1, imm, funct3=0b010, mnemonic="slti")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -420,7 +420,7 @@ class SLTI(ITypeInstruction):
 
 class SLTIU(ITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="sltiu")
+        super().__init__(rd, rs1, imm, funct3=0b011, mnemonic="sltiu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -445,7 +445,7 @@ class SLTIU(ITypeInstruction):
 
 class XORI(ITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="xori")
+        super().__init__(rd, rs1, imm, funct3=0b100, mnemonic="xori")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -468,7 +468,7 @@ class XORI(ITypeInstruction):
 
 class ORI(ITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="ori")
+        super().__init__(rd, rs1, imm, funct3=0b110, mnemonic="ori")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -491,7 +491,7 @@ class ORI(ITypeInstruction):
 
 class ANDI(ITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="andi")
+        super().__init__(rd, rs1, imm, funct3=0b111, mnemonic="andi")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -514,7 +514,7 @@ class ANDI(ITypeInstruction):
 
 class SLLI(ShiftITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="slli")
+        super().__init__(rd, rs1, imm, funct3=0b001, mnemonic="slli")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -537,7 +537,7 @@ class SLLI(ShiftITypeInstruction):
 
 class SRLI(ShiftITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="srli")
+        super().__init__(rd, rs1, imm, funct3=0b101, mnemonic="srli")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -560,7 +560,7 @@ class SRLI(ShiftITypeInstruction):
 
 class SRAI(ShiftITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="srai")
+        super().__init__(rd, rs1, imm, funct3=0b101, mnemonic="srai")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -580,10 +580,13 @@ class SRAI(ShiftITypeInstruction):
         result = int(left >> right)
         return (None, result)
 
+    def encode(self):
+        return super().encode() | (2**30)
+
 
 class LB(MemoryITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lb")
+        super().__init__(rd, rs1, imm, funct3=0b000, mnemonic="lb")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -625,7 +628,7 @@ class LB(MemoryITypeInstruction):
 
 class LH(MemoryITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lh")
+        super().__init__(rd, rs1, imm, funct3=0b001, mnemonic="lh")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -668,7 +671,7 @@ class LH(MemoryITypeInstruction):
 
 class LW(MemoryITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lw")
+        super().__init__(rd, rs1, imm, funct3=0b010, mnemonic="lw")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -705,7 +708,7 @@ class LW(MemoryITypeInstruction):
 
 class LBU(MemoryITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lbu")
+        super().__init__(rd, rs1, imm, funct3=0b100, mnemonic="lbu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -743,7 +746,7 @@ class LBU(MemoryITypeInstruction):
 
 class LHU(MemoryITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lhu")
+        super().__init__(rd, rs1, imm, funct3=0b101, mnemonic="lhu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -780,7 +783,7 @@ class LHU(MemoryITypeInstruction):
 
 class JALR(ITypeInstruction):
     def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="jalr")
+        super().__init__(rd, rs1, imm, funct3=0b000, opcode=0b1100111, mnemonic="jalr")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -819,7 +822,7 @@ class JALR(ITypeInstruction):
 
 class ECALL(ITypeInstruction):
     def __init__(self, rd=0, rs1=0, imm=0):
-        super().__init__(0, 0, 0, mnemonic="ecall")
+        super().__init__(0, 0, 0, opcode=0b1110011, funct3=0b000, mnemonic="ecall")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -887,7 +890,7 @@ class ECALL(ITypeInstruction):
 
 class EBREAK(ITypeInstruction):
     def __init__(self, rd=0, rs1=0, imm=1):
-        super().__init__(0, 0, 1, mnemonic="ebreak")
+        super().__init__(0, 0, 1, opcode=0b1110011, funct3=0b000, mnemonic="ebreak")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

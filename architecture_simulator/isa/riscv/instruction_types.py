@@ -200,7 +200,9 @@ class RTypeInstruction(RiscvInstruction):
 
 
 class ITypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int, **args):
+    def __init__(
+        self, rd: int, rs1: int, imm: int, funct3: int, opcode: int = 0b0010011, **args
+    ):
         """Create an I-Type instruction
 
         Args:
@@ -212,6 +214,8 @@ class ITypeInstruction(RiscvInstruction):
         self.rs1 = rs1
         self.rd = rd
         self.imm = (imm & (2**11) - 1) - (imm & 2**11)  # 12-bit sext
+        self.funct3 = fixedint.FixedInt(3, False)(funct3)
+        self.opcode = fixedint.FixedInt(7, False)(opcode)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, x{self.rs1}, {self.imm}"
@@ -267,11 +271,17 @@ class ITypeInstruction(RiscvInstruction):
             register_write_data
         )
 
+    def encode(self):
+        rd = fixedint.FixedInt(5, False)(self.rd)
+        rs1 = fixedint.FixedInt(5, False)(self.rs1)
+        imm = fixedint.FixedInt(12, False)(self.imm)
+        return concat32(self.opcode, rd, self.funct3, rs1, imm)
+
 
 class MemoryITypeInstruction(ITypeInstruction):
     """A special class for memory type instructions because they should have a different __repr__."""
 
-    def __init__(self, rd: int, rs1: int, imm: int, **args):
+    def __init__(self, rd: int, rs1: int, imm: int, funct3: int, **args):
         """Create an I-Type instruction that requires memory access
 
         Args:
@@ -279,7 +289,7 @@ class MemoryITypeInstruction(ITypeInstruction):
             rs1 (int): source register 1
             rd (int): destination register
         """
-        super().__init__(rd, rs1, imm, **args)
+        super().__init__(rd, rs1, imm, funct3=funct3, opcode=0b0000011, **args)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {self.imm}(x{self.rs1})"
