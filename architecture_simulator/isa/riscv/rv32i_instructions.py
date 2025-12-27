@@ -36,7 +36,7 @@ class InstructionNotImplemented(NotImplementedError):
 
 class ADD(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="add")
+        super().__init__(rd, rs1, rs2, funct3=0b000, funct7=0b0000000, mnemonic="add")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -67,7 +67,7 @@ class ADD(RTypeInstruction):
 
 class SUB(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sub")
+        super().__init__(rd, rs1, rs2, funct3=0b000, funct7=0b0100000, mnemonic="sub")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -98,7 +98,7 @@ class SUB(RTypeInstruction):
 
 class SLL(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sll")
+        super().__init__(rd, rs1, rs2, funct3=0b001, funct7=0b0000000, mnemonic="sll")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -133,7 +133,7 @@ class SLL(RTypeInstruction):
 
 class SLT(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="slt")
+        super().__init__(rd, rs1, rs2, funct3=0b010, funct7=0b0000000, mnemonic="slt")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -168,7 +168,7 @@ class SLT(RTypeInstruction):
 
 class SLTU(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sltu")
+        super().__init__(rd, rs1, rs2, funct3=0b011, funct7=0b0000000, mnemonic="sltu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -203,7 +203,7 @@ class SLTU(RTypeInstruction):
 
 class XOR(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="xor")
+        super().__init__(rd, rs1, rs2, funct3=0b100, funct7=0b0000000, mnemonic="xor")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -236,7 +236,7 @@ class XOR(RTypeInstruction):
 
 class SRL(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="srl")
+        super().__init__(rd, rs1, rs2, funct3=0b101, funct7=0b0000000, mnemonic="srl")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -271,7 +271,7 @@ class SRL(RTypeInstruction):
 
 class SRA(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sra")
+        super().__init__(rd, rs1, rs2, funct3=0b101, funct7=0b0100000, mnemonic="sra")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -308,7 +308,7 @@ class SRA(RTypeInstruction):
 
 class OR(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="or")
+        super().__init__(rd, rs1, rs2, funct3=0b110, funct7=0b0000000, mnemonic="or")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -341,7 +341,7 @@ class OR(RTypeInstruction):
 
 class AND(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="and")
+        super().__init__(rd, rs1, rs2, funct3=0b111, funct7=0b0000000, mnemonic="and")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

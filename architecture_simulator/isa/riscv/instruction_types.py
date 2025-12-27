@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional, TYPE_CHECKING
+from architecture_simulator.util.fixedint_cat import concat32
 import fixedint
 
 from architecture_simulator.uarch.riscv.control_unit_signals import ControlUnitSignals
@@ -107,6 +108,14 @@ class RiscvInstruction(Instruction):
             architectural_state (ArchitecturalState): architectural state
         """
 
+    def encode(self) -> fixedint.UInt32:
+        """Computes the binary (encoded) representaiton of the instruction.
+
+        Returns:
+            fixedint.UInt32: The binary representation of this instruction.
+        """
+        ...
+
 
 class RTypeInstruction(RiscvInstruction):
     """Create an R-Type instruction
@@ -115,13 +124,18 @@ class RTypeInstruction(RiscvInstruction):
         rd (int): register destination
         rs1 (int): source register 1
         rs2 (int): source register 2
+        funct3 (int): funct3 bits
+        funct7 (int): funct7 bits
     """
 
-    def __init__(self, rd: int, rs1: int, rs2: int, **args):
+    def __init__(self, rd: int, rs1: int, rs2: int, funct3: int, funct7: int, **args):
         super().__init__(**args)
         self.rs1 = rs1
         self.rs2 = rs2
         self.rd = rd
+        self.funct3 = fixedint.FixedInt(3, False)(funct3)
+        self.funct7 = fixedint.FixedInt(7, False)(funct7)
+        self.opcode = fixedint.FixedInt(7, False)(0b0110011)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, x{self.rs1}, x{self.rs2}"
@@ -177,6 +191,12 @@ class RTypeInstruction(RiscvInstruction):
         architectural_state.register_file.registers[write_register] = fixedint.UInt32(
             register_write_data
         )
+
+    def encode(self):
+        rd = fixedint.FixedInt(5, False)(self.rd)
+        rs1 = fixedint.FixedInt(5, False)(self.rs1)
+        rs2 = fixedint.FixedInt(5, False)(self.rs2)
+        return concat32(self.opcode, rd, self.funct3, rs1, rs2, self.funct7)
 
 
 class ITypeInstruction(RiscvInstruction):
