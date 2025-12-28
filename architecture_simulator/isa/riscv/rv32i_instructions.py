@@ -1342,7 +1342,7 @@ class CSRRC(CSRTypeInstruction):
 
 class CSRRWI(CSRITypeInstruction):
     def __init__(self, rd: int, csr: int, uimm: int):
-        super().__init__(rd, csr, uimm, mnemonic="csrrwi")
+        super().__init__(rd, csr, uimm, funct3=0b101, mnemonic="csrrwi")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1367,7 +1367,7 @@ class CSRRWI(CSRITypeInstruction):
 
 class CSRRSI(CSRITypeInstruction):
     def __init__(self, rd: int, csr: int, uimm: int):
-        super().__init__(rd, csr, uimm, mnemonic="csrrsi")
+        super().__init__(rd, csr, uimm, funct3=0b110, mnemonic="csrrsi")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1393,7 +1393,7 @@ class CSRRSI(CSRITypeInstruction):
 
 class CSRRCI(CSRITypeInstruction):
     def __init__(self, rd: int, csr: int, uimm: int):
-        super().__init__(rd, csr, uimm, mnemonic="csrrci")
+        super().__init__(rd, csr, uimm, funct3=0b111, mnemonic="csrrci")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

@@ -73,3 +73,8 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(inst.CSRRW(0, 0, 0).encode(), 0x00001073)
         self.assertEqual(inst.CSRRS(31, 2047, 22).encode(), 0x7FFB2FF3)
         self.assertEqual(inst.CSRRC(4, 1111, 15).encode(), 0x4577B273)
+
+    def test_csritypes(self):
+        self.assertEqual(inst.CSRRWI(0, 0, 1).encode(), 0x0000D073)
+        self.assertEqual(inst.CSRRSI(31, 2047, 31).encode(), 0x7FFFEFF3)
+        self.assertEqual(inst.CSRRCI(4, 1111, 15).encode(), 0x4577F273)

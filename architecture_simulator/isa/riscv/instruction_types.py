@@ -576,21 +576,30 @@ class CSRTypeInstruction(RiscvInstruction):
 
 
 class CSRITypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, csr: int, uimm: int, **args):
+    def __init__(self, rd: int, csr: int, uimm: int, funct3: int, **args):
         """Create a CSRI-Type instruction
 
         Args:
             rd (int): register destination
             csr (int): the control/status register's index
             uimm (int): immediate
+            funct3 (int): funct3 bits
         """
         super().__init__(**args)
         self.rd = rd
         self.csr = csr
         self.uimm = uimm & (2**5) - 1  # [0:5]
+        self.funct3 = fixedint.FixedInt(3, False)(funct3)
+        self.opcode = fixedint.FixedInt(7, False)(0b1110011)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {hex(self.csr)}, {self.uimm}"
+
+    def encode(self):
+        rd = fixedint.FixedInt(5, False)(self.rd)
+        uimm = fixedint.FixedInt(5, False)(self.uimm)
+        csr = fixedint.FixedInt(12, False)(self.csr)
+        return concat32(self.opcode, rd, self.funct3, uimm, csr)
 
 
 class EmptyInstruction(RiscvInstruction):
