@@ -1267,7 +1267,7 @@ class FENCE(FenceTypeInstruction):
 
 class CSRRW(CSRTypeInstruction):
     def __init__(self, rd: int, csr: int, rs1: int):
-        super().__init__(rd, csr, rs1, mnemonic="csrrw")
+        super().__init__(rd, csr, rs1, funct3=0b001, mnemonic="csrrw")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1292,7 +1292,7 @@ class CSRRW(CSRTypeInstruction):
 
 class CSRRS(CSRTypeInstruction):
     def __init__(self, rd: int, csr: int, rs1: int):
-        super().__init__(rd, csr, rs1, mnemonic="csrrs")
+        super().__init__(rd, csr, rs1, funct3=0b010, mnemonic="csrrs")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1317,7 +1317,7 @@ class CSRRS(CSRTypeInstruction):
 
 class CSRRC(CSRTypeInstruction):
     def __init__(self, rd: int, csr: int, rs1: int):
-        super().__init__(rd, csr, rs1, mnemonic="csrrc")
+        super().__init__(rd, csr, rs1, funct3=0b011, mnemonic="csrrc")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

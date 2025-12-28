@@ -549,21 +549,30 @@ class FenceTypeInstruction(RiscvInstruction):
 
 
 class CSRTypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, csr: int, rs1: int, **args):
+    def __init__(self, rd: int, csr: int, rs1: int, funct3: int, **args):
         """Create a CSR-Type instruction
 
         Args:
             rd (int): register destination
             csr (int): the control/status register's index
             rs1 (int): source register 1
+            funct3 (int): funct3 bits
         """
         super().__init__(**args)
         self.rd = rd
         self.csr = csr
         self.rs1 = rs1
+        self.funct3 = fixedint.FixedInt(3, False)(funct3)
+        self.opcode = fixedint.FixedInt(7, False)(0b1110011)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {hex(self.csr)}, x{self.rs1}"
+
+    def encode(self):
+        rd = fixedint.FixedInt(5, False)(self.rd)
+        rs1 = fixedint.FixedInt(5, False)(self.rs1)
+        csr = fixedint.FixedInt(12, False)(self.csr)
+        return concat32(self.opcode, rd, self.funct3, rs1, csr)
 
 
 class CSRITypeInstruction(RiscvInstruction):
