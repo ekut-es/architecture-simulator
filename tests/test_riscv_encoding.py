@@ -53,3 +53,11 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(inst.BGE(9, 6, 222).encode(), 0x0C64DF63)
         self.assertEqual(inst.BLTU(2, 28, 4094).encode(), 0x7FC16FE3)
         self.assertEqual(inst.BGEU(13, 27, -4096).encode(), 0x81B6F063)
+
+    def test_utypes(self):
+        self.assertEqual(inst.LUI(11, -217090).encode(), 0xCAFFE5B7)
+        self.assertEqual(inst.LUI(17, 218417).encode(), 0x355318B7)
+        self.assertEqual(inst.LUI(29, 524287).encode(), 0x7FFFFEB7)
+        self.assertEqual(inst.AUIPC(0, -1).encode(), 0xFFFFF017)
+        self.assertEqual(inst.AUIPC(31, 4112).encode(), 0x01010F97)
+        self.assertEqual(inst.AUIPC(6, -524288).encode(), 0x80000317)

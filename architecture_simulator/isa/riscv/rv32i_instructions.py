@@ -1176,7 +1176,7 @@ class BGEU(BTypeInstruction):
 
 class LUI(UTypeInstruction):
     def __init__(self, rd: int, imm: int):
-        super().__init__(rd, imm, mnemonic="lui")
+        super().__init__(rd, imm, opcode=0b0110111, mnemonic="lui")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1203,7 +1203,7 @@ class LUI(UTypeInstruction):
 
 class AUIPC(UTypeInstruction):
     def __init__(self, rd: int, imm: int):
-        super().__init__(rd, imm, mnemonic="auipc")
+        super().__init__(rd, imm, opcode=0b0010111, mnemonic="auipc")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

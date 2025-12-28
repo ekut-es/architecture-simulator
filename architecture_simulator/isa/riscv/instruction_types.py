@@ -440,10 +440,18 @@ class BTypeInstruction(RiscvInstruction):
 
 
 class UTypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, imm: int, **args):
+    def __init__(self, rd: int, imm: int, opcode: int, **args):
+        """Create a U-Type instruction.
+
+        Args:
+            rd (int): destination register
+            imm (int): 20 bit immediate
+            opcode (int): instruction opcode
+        """
         super().__init__(**args)
         self.rd = rd
         self.imm = (imm & (2**19) - 1) - (imm & 2**19)  # 20-bit sext
+        self.opcode = fixedint.FixedInt(7, False)(opcode)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {self.imm}"
@@ -467,6 +475,11 @@ class UTypeInstruction(RiscvInstruction):
         self, architectural_state: RiscvArchitecturalState
     ) -> tuple[int | None, int | None, int | None, int | None, int | None]:
         return None, None, None, None, self.imm << 12
+
+    def encode(self):
+        rd = fixedint.FixedInt(5, False)(self.rd)
+        imm = fixedint.FixedInt(20, False)(self.imm)
+        return concat32(self.opcode, rd, imm)
 
 
 class JTypeInstruction(RiscvInstruction):
