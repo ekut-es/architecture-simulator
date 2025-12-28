@@ -1036,7 +1036,7 @@ class SW(STypeInstruction):
 
 class BEQ(BTypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="beq")
+        super().__init__(rs1=rs1, rs2=rs2, imm=imm, funct3=0b000, mnemonic="beq")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1059,7 +1059,7 @@ class BEQ(BTypeInstruction):
 
 class BNE(BTypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bne")
+        super().__init__(rs1=rs1, rs2=rs2, imm=imm, funct3=0b001, mnemonic="bne")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1082,7 +1082,7 @@ class BNE(BTypeInstruction):
 
 class BLT(BTypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="blt")
+        super().__init__(rs1=rs1, rs2=rs2, imm=imm, funct3=0b100, mnemonic="blt")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1106,7 +1106,7 @@ class BLT(BTypeInstruction):
 
 class BGE(BTypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bge")
+        super().__init__(rs1=rs1, rs2=rs2, imm=imm, funct3=0b101, mnemonic="bge")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1130,7 +1130,7 @@ class BGE(BTypeInstruction):
 
 class BLTU(BTypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bltu")
+        super().__init__(rs1=rs1, rs2=rs2, imm=imm, funct3=0b110, mnemonic="bltu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1153,7 +1153,7 @@ class BLTU(BTypeInstruction):
 
 class BGEU(BTypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bgeu")
+        super().__init__(rs1=rs1, rs2=rs2, imm=imm, funct3=0b111, mnemonic="bgeu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

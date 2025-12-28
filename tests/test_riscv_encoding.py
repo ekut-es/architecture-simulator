@@ -45,3 +45,11 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(inst.SH(28, 4, -1).encode(), 0xFE4E1FA3)
         self.assertEqual(inst.SW(16, 0, 1).encode(), 0x000820A3)
         self.assertEqual(inst.SW(16, 0, 2047).encode(), 0x7E082FA3)
+
+    def test_btypes(self):
+        self.assertEqual(inst.BEQ(0, 1, 1).encode(), 0x00100063)
+        self.assertEqual(inst.BNE(31, 30, -1).encode(), 0xFFEF9FE3)
+        self.assertEqual(inst.BLT(14, 8, -4).encode(), 0xFE874EE3)
+        self.assertEqual(inst.BGE(9, 6, 222).encode(), 0x0C64DF63)
+        self.assertEqual(inst.BLTU(2, 28, 4094).encode(), 0x7FC16FE3)
+        self.assertEqual(inst.BGEU(13, 27, -4096).encode(), 0x81B6F063)
