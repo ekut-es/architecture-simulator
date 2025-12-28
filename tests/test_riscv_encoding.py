@@ -61,3 +61,10 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(inst.AUIPC(0, -1).encode(), 0xFFFFF017)
         self.assertEqual(inst.AUIPC(31, 4112).encode(), 0x01010F97)
         self.assertEqual(inst.AUIPC(6, -524288).encode(), 0x80000317)
+
+    def test_jtypes(self):
+        self.assertEqual(inst.JAL(31, 1).encode(), 0x00000FEF)
+        self.assertEqual(inst.JAL(30, 1048575).encode(), 0x7FFFFF6F)
+        self.assertEqual(inst.JAL(29, -2097152).encode(), 0x00000EEF)
+        self.assertEqual(inst.JAL(0, -136780).encode(), 0x9B5DE06F)
+        self.assertEqual(inst.JAL(10, 324858).encode(), 0x4FA4F56F)

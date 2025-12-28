@@ -1239,7 +1239,7 @@ class AUIPC(UTypeInstruction):
 
 class JAL(JTypeInstruction):
     def __init__(self, rd: int, imm: int):
-        super().__init__(rd, imm, mnemonic="jal")
+        super().__init__(rd, imm, opcode=0b1101111, mnemonic="jal")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

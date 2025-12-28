@@ -483,10 +483,18 @@ class UTypeInstruction(RiscvInstruction):
 
 
 class JTypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, imm: int, **args):
+    def __init__(self, rd: int, imm: int, opcode: int, **args):
+        """Create a J Type instruction.
+
+        Args:
+            rd (int): Destination register
+            imm (int): 21 bit immediate
+            opcode (int): instruction opcode
+        """
         super().__init__(**args)
         self.rd = rd
         self.imm = (imm & (2**20) - 1) - (imm & 2**20)  # 21-bit sext
+        self.opcode = fixedint.FixedInt(7, False)(opcode)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {self.imm}"
@@ -524,6 +532,11 @@ class JTypeInstruction(RiscvInstruction):
         self, architectural_state: RiscvArchitecturalState
     ) -> tuple[int | None, int | None, int | None, int | None, int | None]:
         return None, None, None, None, self.imm
+
+    def encode(self):
+        rd = fixedint.FixedInt(5, False)(self.rd)
+        imm = fixedint.FixedInt(21, False)(self.imm)
+        return concat32(self.opcode, rd, imm[12:20], imm[11:12], imm[1:11], imm[20:21])
 
 
 class FenceTypeInstruction(RiscvInstruction):
