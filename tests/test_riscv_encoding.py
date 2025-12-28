@@ -4,6 +4,8 @@ from architecture_simulator.isa.riscv import rv32i_instructions as inst
 
 
 class TestRiscvEncoding(unittest.TestCase):
+    """All tests were compared against https://luplab.gitlab.io/rvcodecjs"""
+
     def test_rtypes(self):
         self.assertEqual(inst.ADD(0, 1, 2).encode(), 0x00208033)
         self.assertEqual(inst.SUB(31, 31, 31).encode(), 0x41FF8FB3)

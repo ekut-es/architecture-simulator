@@ -209,6 +209,8 @@ class ITypeInstruction(RiscvInstruction):
             imm (int): offset to be further progressed by the instruction
             rs1 (int): source register 1
             rd (int): destination register
+            funct3 (int): funct3 bits
+            opcode (int, optional): instruction opcode. Defaults to 0b0010011 (opcode for most i types).
         """
         super().__init__(**args)
         self.rs1 = rs1
@@ -288,6 +290,7 @@ class MemoryITypeInstruction(ITypeInstruction):
             imm (int): offset to be further progressed by the instruction
             rs1 (int): source register 1
             rd (int): destination register
+            funct3 (int): funct3 bits
         """
         super().__init__(rd, rs1, imm, funct3=funct3, opcode=0b0000011, **args)
 
