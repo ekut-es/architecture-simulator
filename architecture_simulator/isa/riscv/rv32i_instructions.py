@@ -905,7 +905,7 @@ class EBREAK(ITypeInstruction):
 
 class SB(STypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1, rs2, imm, mnemonic="sb")
+        super().__init__(rs1, rs2, imm, funct3=0b000, mnemonic="sb")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -949,7 +949,7 @@ class SB(STypeInstruction):
 
 class SH(STypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1, rs2, imm, mnemonic="sh")
+        super().__init__(rs1, rs2, imm, funct3=0b001, mnemonic="sh")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -994,7 +994,7 @@ class SH(STypeInstruction):
 
 class SW(STypeInstruction):
     def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1, rs2, imm, mnemonic="sw")
+        super().__init__(rs1, rs2, imm, funct3=0b010, mnemonic="sw")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

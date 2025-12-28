@@ -34,3 +34,12 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(inst.JALR(26, 27, 1911).encode(), 0x777D8D67)
         self.assertEqual(inst.ECALL(28, 29, 111).encode(), 0x00000073)
         self.assertEqual(inst.EBREAK(30, 31, 1823).encode(), 0x00100073)
+
+    def test_stypes(self):
+        # two tests per instruction to thoroughly test immediate encoding
+        self.assertEqual(inst.SB(31, 11, -456).encode(), 0xE2BF8C23)
+        self.assertEqual(inst.SB(31, 11, 456).encode(), 0x1CBF8423)
+        self.assertEqual(inst.SH(28, 4, -2048).encode(), 0x804E1023)
+        self.assertEqual(inst.SH(28, 4, -1).encode(), 0xFE4E1FA3)
+        self.assertEqual(inst.SW(16, 0, 1).encode(), 0x000820A3)
+        self.assertEqual(inst.SW(16, 0, 2047).encode(), 0x7E082FA3)

@@ -328,18 +328,21 @@ class ShiftITypeInstruction(ITypeInstruction):
 
 
 class STypeInstruction(RiscvInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int, **args):
+    def __init__(self, rs1: int, rs2: int, imm: int, funct3: int, **args):
         """Create an S-Type instruction
 
         Args:
             rs1 (int): source register 1
             rs2 (int): source register 2
             imm (int): offset to be added to the rs1
+            funct3 (int): funct3 bits
         """
         super().__init__(**args)
         self.rs1 = rs1
         self.rs2 = rs2
         self.imm = (imm & 2047) - (imm & 2048)  # 12-bit sext
+        self.funct3 = fixedint.FixedInt(3, False)(funct3)
+        self.opcode = fixedint.FixedInt(7, False)(0b0100011)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rs2}, {self.imm}(x{self.rs1})"
@@ -367,6 +370,12 @@ class STypeInstruction(RiscvInstruction):
             alu_op=0,
             alu_to_pc=False,
         )
+
+    def encode(self):
+        imm = fixedint.FixedInt(12, False)(self.imm)
+        rs1 = fixedint.FixedInt(5, False)(self.rs1)
+        rs2 = fixedint.FixedInt(5, False)(self.rs2)
+        return concat32(self.opcode, imm[0:5], self.funct3, rs1, rs2, imm[5:12])
 
 
 class BTypeInstruction(RiscvInstruction):
