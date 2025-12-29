@@ -78,3 +78,13 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(inst.CSRRWI(0, 0, 1).encode(), 0x0000D073)
         self.assertEqual(inst.CSRRSI(31, 2047, 31).encode(), 0x7FFFEFF3)
         self.assertEqual(inst.CSRRCI(4, 1111, 15).encode(), 0x4577F273)
+
+    def test_mul_extension(self):
+        self.assertEqual(inst.MUL(1, 2, 3).encode(), 0x023100B3)
+        self.assertEqual(inst.MULH(4, 5, 6).encode(), 0x02629233)
+        self.assertEqual(inst.MULHU(0, 31, 17).encode(), 0x031FB033)
+        self.assertEqual(inst.MULHSU(13, 16, 19).encode(), 0x033826B3)
+        self.assertEqual(inst.DIV(22, 23, 24).encode(), 0x038BCB33)
+        self.assertEqual(inst.DIVU(7, 9, 8).encode(), 0x0284D3B3)
+        self.assertEqual(inst.REM(25, 26, 19).encode(), 0x033D6CB3)
+        self.assertEqual(inst.REMU(24, 14, 15).encode(), 0x02F77C33)

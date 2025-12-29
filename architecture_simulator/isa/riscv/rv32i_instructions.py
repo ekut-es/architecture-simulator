@@ -1422,7 +1422,7 @@ class CSRRCI(CSRITypeInstruction):
 
 class MUL(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mul")
+        super().__init__(rd, rs1, rs2, funct3=0b000, funct7=0b0000001, mnemonic="mul")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1455,7 +1455,7 @@ class MUL(RTypeInstruction):
 
 class MULH(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mulh")
+        super().__init__(rd, rs1, rs2, funct3=0b001, funct7=0b0000001, mnemonic="mulh")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1490,7 +1490,7 @@ class MULH(RTypeInstruction):
 
 class MULHU(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mulhu")
+        super().__init__(rd, rs1, rs2, funct3=0b011, funct7=0b0000001, mnemonic="mulhu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1525,7 +1525,9 @@ class MULHU(RTypeInstruction):
 
 class MULHSU(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mulhsu")
+        super().__init__(
+            rd, rs1, rs2, funct3=0b010, funct7=0b0000001, mnemonic="mulhsu"
+        )
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1560,7 +1562,7 @@ class MULHSU(RTypeInstruction):
 
 class DIV(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="div")
+        super().__init__(rd, rs1, rs2, funct3=0b100, funct7=0b0000001, mnemonic="div")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1598,7 +1600,7 @@ class DIV(RTypeInstruction):
 
 class DIVU(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="divu")
+        super().__init__(rd, rs1, rs2, funct3=0b101, funct7=0b0000001, mnemonic="divu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1634,7 +1636,7 @@ class DIVU(RTypeInstruction):
 
 class REM(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="rem")
+        super().__init__(rd, rs1, rs2, funct3=0b110, funct7=0b0000001, mnemonic="rem")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1674,7 +1676,7 @@ class REM(RTypeInstruction):
 
 class REMU(RTypeInstruction):
     def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="remu")
+        super().__init__(rd, rs1, rs2, funct3=0b111, funct7=0b0000001, mnemonic="remu")
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
