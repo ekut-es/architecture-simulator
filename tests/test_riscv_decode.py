@@ -19,6 +19,10 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x41B9D9B3)), inst.SRA(19, 19, 27))
         self.assertEqual(decode(UInt32(0x00226033)), inst.OR(0, 4, 2))
         self.assertEqual(decode(UInt32(0x00937033)), inst.AND(0, 6, 9))
+        # values with invalid funct7 bits
+        self.assertEqual(decode(UInt32(0x10208033)), None)
+        self.assertEqual(decode(UInt32(0x61FF8FB3)), None)
+        self.assertEqual(decode(UInt32(0x71B9D9B3)), None)
 
     def test_itypes(self):
         self.assertEqual(decode(UInt32(0x00000013)), inst.ADDI(0, 0, 0))
@@ -38,7 +42,7 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x777D8D67)), inst.JALR(26, 27, 1911))
         self.assertEqual(decode(UInt32(0x00000073)), inst.ECALL(28, 29, 111))
         self.assertEqual(decode(UInt32(0x00100073)), inst.EBREAK(30, 31, 1823))
-        # instructions with invalid "unused" bits
+        # values with invalid "unused" bits
         self.assertEqual(decode(UInt32(0x11F59513)), None)
         self.assertEqual(decode(UInt32(0x8006D613)), None)
         self.assertEqual(decode(UInt32(0x4357D713)), None)
@@ -52,3 +56,7 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0xFE4E1FA3)), inst.SH(28, 4, -1))
         self.assertEqual(decode(UInt32(0x000820A3)), inst.SW(16, 0, 1))
         self.assertEqual(decode(UInt32(0x7E082FA3)), inst.SW(16, 0, 2047))
+        # values with invalid funct3 bits
+        self.assertEqual(decode(UInt32(0xE2BFCC23)), None)
+        self.assertEqual(decode(UInt32(0x804E5023)), None)
+        self.assertEqual(decode(UInt32(0x000870A3)), None)
