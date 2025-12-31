@@ -1,23 +1,40 @@
 from .rv32i_instructions import (
     ADD,
+    ADDI,
     AND,
+    ANDI,
     BTypeInstruction,
     CSRITypeInstruction,
     CSRTypeInstruction,
+    EBREAK,
+    ECALL,
     ITypeInstruction,
+    JALR,
     JTypeInstruction,
+    LB,
+    LBU,
+    LH,
+    LHU,
+    LW,
     OR,
+    ORI,
     RTypeInstruction,
     RiscvInstruction,
     SLL,
+    SLLI,
     SLT,
+    SLTI,
+    SLTIU,
     SLTU,
     SRA,
+    SRAI,
     SRL,
+    SRLI,
     STypeInstruction,
     SUB,
     UTypeInstruction,
     XOR,
+    XORI,
 )
 from typing import Optional, Union
 import fixedint
@@ -63,13 +80,13 @@ def decode_rtype(value: fixedint.UInt32) -> Optional[RTypeInstruction]:
             simulator or not an R-Type instruction. Else the corresponding instruction.
     """
     opcode = value[:7]
-    if opcode != 0b0110011:
-        return None
     rd = int(value[7:12])
+    funct3 = int(value[12:15])
     rs1 = int(value[15:20])
     rs2 = int(value[20:25])
-    funct3 = int(value[12:15])
     funct7 = int(value[25:32])
+    if opcode != 0b0110011:
+        return None
     match funct3, funct7:
         case 0b000, 0b0000000:
             return ADD(rd=rd, rs1=rs1, rs2=rs2)
@@ -95,7 +112,58 @@ def decode_rtype(value: fixedint.UInt32) -> Optional[RTypeInstruction]:
 
 
 def decode_itype(value: fixedint.UInt32) -> Optional[ITypeInstruction]:
-    ...
+    """Turns a 32 bit value into the corresponding I-Type instruction.
+
+    Args:
+        value (fixedint.UInt32): Encoded instruction.
+
+    Returns:
+        Optional[ITypeInstruction]: None if the value is invalid, unsupported by the
+            simulator or not an I-Type instruction. Else the corresponding instruction.
+    """
+    opcode = value[:7]
+    rd = int(value[7:12])
+    funct3 = int(value[12:15])
+    rs1 = int(value[15:20])
+    imm = int(value[20:32])
+    match opcode, funct3:
+        case 0b0010011, 0b000:
+            return ADDI(rd=rd, rs1=rs1, imm=imm)
+        case 0b0010011, 0b010:
+            return SLTI(rd=rd, rs1=rs1, imm=imm)
+        case 0b0010011, 0b011:
+            return SLTIU(rd=rd, rs1=rs1, imm=imm)
+        case 0b0010011, 0b100:
+            return XORI(rd=rd, rs1=rs1, imm=imm)
+        case 0b0010011, 0b110:
+            return ORI(rd=rd, rs1=rs1, imm=imm)
+        case 0b0010011, 0b111:
+            return ANDI(rd=rd, rs1=rs1, imm=imm)
+        case 0b0010011, 0b001:
+            if value[25:32] == 0:
+                return SLLI(rd=rd, rs1=rs1, imm=imm)
+        case 0b0010011, 0b101:
+            if value[25:32] == 0:
+                return SRLI(rd=rd, rs1=rs1, imm=imm)
+            elif value[25:32] == 0b0100000:
+                return SRAI(rd=rd, rs1=rs1, imm=imm)
+        case 0b0000011, 0b000:
+            return LB(rd=rd, rs1=rs1, imm=imm)
+        case 0b0000011, 0b001:
+            return LH(rd=rd, rs1=rs1, imm=imm)
+        case 0b0000011, 0b010:
+            return LW(rd=rd, rs1=rs1, imm=imm)
+        case 0b0000011, 0b100:
+            return LBU(rd=rd, rs1=rs1, imm=imm)
+        case 0b0000011, 0b101:
+            return LHU(rd=rd, rs1=rs1, imm=imm)
+        case 0b1100111, 0b000:
+            return JALR(rd=rd, rs1=rs1, imm=imm)
+        case 0b1110011, 0b000:
+            if value == 0x00000073:
+                return ECALL()
+            elif value == 0x00100073:
+                return EBREAK()
 
 
 def decode_stype(value: fixedint.UInt32) -> Optional[STypeInstruction]:
