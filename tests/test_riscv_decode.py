@@ -44,3 +44,11 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x4357D713)), None)
         self.assertEqual(decode(UInt32(0x01000073)), None)
         self.assertEqual(decode(UInt32(0x03100073)), None)
+
+    def test_stypes(self):
+        self.assertEqual(decode(UInt32(0xE2BF8C23)), inst.SB(31, 11, -456))
+        self.assertEqual(decode(UInt32(0x1CBF8423)), inst.SB(31, 11, 456))
+        self.assertEqual(decode(UInt32(0x804E1023)), inst.SH(28, 4, -2048))
+        self.assertEqual(decode(UInt32(0xFE4E1FA3)), inst.SH(28, 4, -1))
+        self.assertEqual(decode(UInt32(0x000820A3)), inst.SW(16, 0, 1))
+        self.assertEqual(decode(UInt32(0x7E082FA3)), inst.SW(16, 0, 2047))

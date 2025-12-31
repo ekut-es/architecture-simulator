@@ -20,6 +20,8 @@ from .rv32i_instructions import (
     ORI,
     RTypeInstruction,
     RiscvInstruction,
+    SB,
+    SH,
     SLL,
     SLLI,
     SLT,
@@ -32,12 +34,15 @@ from .rv32i_instructions import (
     SRLI,
     STypeInstruction,
     SUB,
+    SW,
     UTypeInstruction,
     XOR,
     XORI,
 )
 from typing import Optional, Union
 import fixedint
+
+from architecture_simulator.util.fixedint_cat import concat
 
 
 def decode(value: fixedint.UInt32) -> Optional[RiscvInstruction]:
@@ -167,7 +172,30 @@ def decode_itype(value: fixedint.UInt32) -> Optional[ITypeInstruction]:
 
 
 def decode_stype(value: fixedint.UInt32) -> Optional[STypeInstruction]:
-    ...
+    """Turns a 32 bit value into the corresponding S-Type instruction.
+
+    Args:
+        value (fixedint.UInt32): Encoded instruction.
+
+    Returns:
+        Optional[STypeInstruction]: None if the value is invalid, unsupported by the
+            simulator or not an S-Type instruction. Else the corresponding instruction.
+    """
+    opcode = value[:7]
+    funct3 = int(value[12:15])
+    rs1 = int(value[15:20])
+    rs2 = int(value[20:25])
+    imm = concat(value[7:12], value[25:32])
+    if opcode != 0b0100011:
+        return None
+    match funct3:
+        case 0b000:
+            return SB(rs1=rs1, rs2=rs2, imm=imm)
+        case 0b001:
+            return SH(rs1=rs1, rs2=rs2, imm=imm)
+        case 0b010:
+            return SW(rs1=rs1, rs2=rs2, imm=imm)
+    return None
 
 
 def decode_btype(value: fixedint.UInt32) -> Optional[BTypeInstruction]:
