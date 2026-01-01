@@ -1,61 +1,17 @@
 from .rv32i_instructions import (
-    ADD,
-    ADDI,
-    AND,
-    ANDI,
-    AUIPC,
-    BEQ,
-    BGE,
-    BGEU,
-    BLT,
-    BLTU,
-    BNE,
     BTypeInstruction,
     CSRITypeInstruction,
-    CSRRC,
-    CSRRCI,
-    CSRRS,
-    CSRRSI,
-    CSRRW,
-    CSRRWI,
     CSRTypeInstruction,
-    EBREAK,
-    ECALL,
     ITypeInstruction,
-    JAL,
-    JALR,
     JTypeInstruction,
-    LB,
-    LBU,
-    LH,
-    LHU,
-    LUI,
-    LW,
-    OR,
-    ORI,
     RTypeInstruction,
     RiscvInstruction,
-    SB,
-    SH,
-    SLL,
-    SLLI,
-    SLT,
-    SLTI,
-    SLTIU,
-    SLTU,
-    SRA,
-    SRAI,
-    SRL,
-    SRLI,
     STypeInstruction,
-    SUB,
-    SW,
     UTypeInstruction,
-    XOR,
-    XORI,
 )
 from typing import Optional, Union
 import fixedint
+from . import rv32i_instructions as instr
 
 from architecture_simulator.util.fixedint_cat import concat
 
@@ -107,25 +63,25 @@ def decode_rtype(value: fixedint.UInt32) -> Optional[RTypeInstruction]:
         return None
     match funct3, funct7:
         case 0b000, 0b0000000:
-            return ADD(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.ADD(rd=rd, rs1=rs1, rs2=rs2)
         case 0b000, 0b0100000:
-            return SUB(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.SUB(rd=rd, rs1=rs1, rs2=rs2)
         case 0b001, 0b0000000:
-            return SLL(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.SLL(rd=rd, rs1=rs1, rs2=rs2)
         case 0b010, 0b0000000:
-            return SLT(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.SLT(rd=rd, rs1=rs1, rs2=rs2)
         case 0b011, 0b0000000:
-            return SLTU(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.SLTU(rd=rd, rs1=rs1, rs2=rs2)
         case 0b100, 0b0000000:
-            return XOR(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.XOR(rd=rd, rs1=rs1, rs2=rs2)
         case 0b101, 0b0000000:
-            return SRL(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.SRL(rd=rd, rs1=rs1, rs2=rs2)
         case 0b101, 0b0100000:
-            return SRA(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.SRA(rd=rd, rs1=rs1, rs2=rs2)
         case 0b110, 0b0000000:
-            return OR(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.OR(rd=rd, rs1=rs1, rs2=rs2)
         case 0b111, 0b0000000:
-            return AND(rd=rd, rs1=rs1, rs2=rs2)
+            return instr.AND(rd=rd, rs1=rs1, rs2=rs2)
     return None
 
 
@@ -149,54 +105,54 @@ def decode_itype_csrtype(
     imm = int(value[20:32])
     match opcode, funct3:
         case 0b0010011, 0b000:
-            return ADDI(rd=rd, rs1=rs1, imm=imm)
+            return instr.ADDI(rd=rd, rs1=rs1, imm=imm)
         case 0b0010011, 0b010:
-            return SLTI(rd=rd, rs1=rs1, imm=imm)
+            return instr.SLTI(rd=rd, rs1=rs1, imm=imm)
         case 0b0010011, 0b011:
-            return SLTIU(rd=rd, rs1=rs1, imm=imm)
+            return instr.SLTIU(rd=rd, rs1=rs1, imm=imm)
         case 0b0010011, 0b100:
-            return XORI(rd=rd, rs1=rs1, imm=imm)
+            return instr.XORI(rd=rd, rs1=rs1, imm=imm)
         case 0b0010011, 0b110:
-            return ORI(rd=rd, rs1=rs1, imm=imm)
+            return instr.ORI(rd=rd, rs1=rs1, imm=imm)
         case 0b0010011, 0b111:
-            return ANDI(rd=rd, rs1=rs1, imm=imm)
+            return instr.ANDI(rd=rd, rs1=rs1, imm=imm)
         case 0b0010011, 0b001:
             if value[25:32] == 0:
-                return SLLI(rd=rd, rs1=rs1, imm=imm)
+                return instr.SLLI(rd=rd, rs1=rs1, imm=imm)
         case 0b0010011, 0b101:
             if value[25:32] == 0:
-                return SRLI(rd=rd, rs1=rs1, imm=imm)
+                return instr.SRLI(rd=rd, rs1=rs1, imm=imm)
             elif value[25:32] == 0b0100000:
-                return SRAI(rd=rd, rs1=rs1, imm=imm)
+                return instr.SRAI(rd=rd, rs1=rs1, imm=imm)
         case 0b0000011, 0b000:
-            return LB(rd=rd, rs1=rs1, imm=imm)
+            return instr.LB(rd=rd, rs1=rs1, imm=imm)
         case 0b0000011, 0b001:
-            return LH(rd=rd, rs1=rs1, imm=imm)
+            return instr.LH(rd=rd, rs1=rs1, imm=imm)
         case 0b0000011, 0b010:
-            return LW(rd=rd, rs1=rs1, imm=imm)
+            return instr.LW(rd=rd, rs1=rs1, imm=imm)
         case 0b0000011, 0b100:
-            return LBU(rd=rd, rs1=rs1, imm=imm)
+            return instr.LBU(rd=rd, rs1=rs1, imm=imm)
         case 0b0000011, 0b101:
-            return LHU(rd=rd, rs1=rs1, imm=imm)
+            return instr.LHU(rd=rd, rs1=rs1, imm=imm)
         case 0b1100111, 0b000:
-            return JALR(rd=rd, rs1=rs1, imm=imm)
+            return instr.JALR(rd=rd, rs1=rs1, imm=imm)
         case 0b1110011, 0b000:
             if value == 0x00000073:
-                return ECALL()
+                return instr.ECALL()
             elif value == 0x00100073:
-                return EBREAK()
+                return instr.EBREAK()
         case 0b1110011, 0b001:
-            return CSRRW(rd=rd, csr=imm, rs1=rs1)
+            return instr.CSRRW(rd=rd, csr=imm, rs1=rs1)
         case 0b1110011, 0b010:
-            return CSRRS(rd=rd, csr=imm, rs1=rs1)
+            return instr.CSRRS(rd=rd, csr=imm, rs1=rs1)
         case 0b1110011, 0b011:
-            return CSRRC(rd=rd, csr=imm, rs1=rs1)
+            return instr.CSRRC(rd=rd, csr=imm, rs1=rs1)
         case 0b1110011, 0b101:
-            return CSRRWI(rd=rd, csr=imm, uimm=rs1)
+            return instr.CSRRWI(rd=rd, csr=imm, uimm=rs1)
         case 0b1110011, 0b110:
-            return CSRRSI(rd=rd, csr=imm, uimm=rs1)
+            return instr.CSRRSI(rd=rd, csr=imm, uimm=rs1)
         case 0b1110011, 0b111:
-            return CSRRCI(rd=rd, csr=imm, uimm=rs1)
+            return instr.CSRRCI(rd=rd, csr=imm, uimm=rs1)
     return None
 
 
@@ -219,11 +175,11 @@ def decode_stype(value: fixedint.UInt32) -> Optional[STypeInstruction]:
         return None
     match funct3:
         case 0b000:
-            return SB(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.SB(rs1=rs1, rs2=rs2, imm=imm)
         case 0b001:
-            return SH(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.SH(rs1=rs1, rs2=rs2, imm=imm)
         case 0b010:
-            return SW(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.SW(rs1=rs1, rs2=rs2, imm=imm)
     return None
 
 
@@ -252,17 +208,17 @@ def decode_btype(value: fixedint.UInt32) -> Optional[BTypeInstruction]:
         return None
     match funct3:
         case 0b000:
-            return BEQ(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.BEQ(rs1=rs1, rs2=rs2, imm=imm)
         case 0b001:
-            return BNE(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.BNE(rs1=rs1, rs2=rs2, imm=imm)
         case 0b100:
-            return BLT(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.BLT(rs1=rs1, rs2=rs2, imm=imm)
         case 0b101:
-            return BGE(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.BGE(rs1=rs1, rs2=rs2, imm=imm)
         case 0b110:
-            return BLTU(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.BLTU(rs1=rs1, rs2=rs2, imm=imm)
         case 0b111:
-            return BGEU(rs1=rs1, rs2=rs2, imm=imm)
+            return instr.BGEU(rs1=rs1, rs2=rs2, imm=imm)
     return None
 
 
@@ -281,9 +237,9 @@ def decode_utype(value: fixedint.UInt32) -> Optional[UTypeInstruction]:
     imm = int(value[12:32])
     match opcode:
         case 0b0110111:
-            return LUI(rd=rd, imm=imm)
+            return instr.LUI(rd=rd, imm=imm)
         case 0b0010111:
-            return AUIPC(rd=rd, imm=imm)
+            return instr.AUIPC(rd=rd, imm=imm)
     return None
 
 
@@ -308,4 +264,4 @@ def decode_jtype(value: fixedint.UInt32) -> Optional[JTypeInstruction]:
         value[12:20],
         value[31:32],
     )
-    return JAL(rd=rd, imm=imm)
+    return instr.JAL(rd=rd, imm=imm)
