@@ -44,6 +44,8 @@ from .rv32i_instructions import (
     UTypeInstruction,
     XOR,
     XORI,
+    LUI,
+    AUIPC,
 )
 from typing import Optional, Union
 import fixedint
@@ -244,7 +246,24 @@ def decode_btype(value: fixedint.UInt32) -> Optional[BTypeInstruction]:
 
 
 def decode_utype(value: fixedint.UInt32) -> Optional[UTypeInstruction]:
-    ...
+    """Turns a 32 bit value into the corresponding U-Type instruction.
+
+    Args:
+        value (fixedint.UInt32): Encoded instruction.
+
+    Returns:
+        Optional[UTypeInstruction]: None if the value is invalid, unsupported by the
+            simulator or not an U-Type instruction. Else the corresponding instruction.
+    """
+    opcode = value[:7]
+    rd = int(value[7:12])
+    imm = int(value[12:32])
+    match opcode:
+        case 0b0110111:
+            return LUI(rd=rd, imm=imm)
+        case 0b0010111:
+            return AUIPC(rd=rd, imm=imm)
+    return None
 
 
 def decode_jtype(value: fixedint.UInt32) -> Optional[JTypeInstruction]:

@@ -71,3 +71,11 @@ class TestRiscvEncoding(unittest.TestCase):
         # values with invalid funct3 bits
         self.assertEqual(decode(UInt32(0x00102063)), None)
         self.assertEqual(decode(UInt32(0x7FC13FE3)), None)
+
+    def test_utypes(self):
+        self.assertEqual(decode(UInt32(0xCAFFE5B7)), inst.LUI(11, -217090))
+        self.assertEqual(decode(UInt32(0x355318B7)), inst.LUI(17, 218417))
+        self.assertEqual(decode(UInt32(0x7FFFFEB7)), inst.LUI(29, 524287))
+        self.assertEqual(decode(UInt32(0xFFFFF017)), inst.AUIPC(0, -1))
+        self.assertEqual(decode(UInt32(0x01010F97)), inst.AUIPC(31, 4112))
+        self.assertEqual(decode(UInt32(0x80000317)), inst.AUIPC(6, -524288))
