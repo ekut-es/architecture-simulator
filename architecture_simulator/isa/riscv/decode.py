@@ -46,6 +46,7 @@ from .rv32i_instructions import (
     XORI,
     LUI,
     AUIPC,
+    JAL,
 )
 from typing import Optional, Union
 import fixedint
@@ -267,7 +268,27 @@ def decode_utype(value: fixedint.UInt32) -> Optional[UTypeInstruction]:
 
 
 def decode_jtype(value: fixedint.UInt32) -> Optional[JTypeInstruction]:
-    ...
+    """Turns a 32 bit value into the corresponding J-Type instruction.
+
+    Args:
+        value (fixedint.UInt32): Encoded instruction.
+
+    Returns:
+        Optional[JTypeInstruction]: None if the value is invalid, unsupported by the
+            simulator or not an J-Type instruction. Else the corresponding instruction.
+    """
+    opcode = value[:7]
+    if opcode != 0b1101111:
+        return None
+    rd = int(value[7:12])
+    imm = concat(
+        fixedint.FixedInt(1, False)(0),
+        value[21:31],
+        value[20:21],
+        value[12:20],
+        value[31:32],
+    )
+    return JAL(rd=rd, imm=imm)
 
 
 def decode_csrtype(
