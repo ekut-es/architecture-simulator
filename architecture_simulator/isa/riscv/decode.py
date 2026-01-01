@@ -3,6 +3,12 @@ from .rv32i_instructions import (
     ADDI,
     AND,
     ANDI,
+    BEQ,
+    BGE,
+    BGEU,
+    BLT,
+    BLTU,
+    BNE,
     BTypeInstruction,
     CSRITypeInstruction,
     CSRTypeInstruction,
@@ -199,7 +205,42 @@ def decode_stype(value: fixedint.UInt32) -> Optional[STypeInstruction]:
 
 
 def decode_btype(value: fixedint.UInt32) -> Optional[BTypeInstruction]:
-    ...
+    """Turns a 32 bit value into the corresponding B-Type instruction.
+
+    Args:
+        value (fixedint.UInt32): Encoded instruction.
+
+    Returns:
+        Optional[BTypeInstruction]: None if the value is invalid, unsupported by the
+            simulator or not an B-Type instruction. Else the corresponding instruction.
+    """
+    opcode = value[:7]
+    funct3 = int(value[12:15])
+    rs1 = int(value[15:20])
+    rs2 = int(value[20:25])
+    imm = concat(
+        fixedint.FixedInt(1, False)(0),
+        value[8:12],
+        value[25:31],
+        value[7:8],
+        value[31:32],
+    )
+    if opcode != 0b1100011:
+        return None
+    match funct3:
+        case 0b000:
+            return BEQ(rs1=rs1, rs2=rs2, imm=imm)
+        case 0b001:
+            return BNE(rs1=rs1, rs2=rs2, imm=imm)
+        case 0b100:
+            return BLT(rs1=rs1, rs2=rs2, imm=imm)
+        case 0b101:
+            return BGE(rs1=rs1, rs2=rs2, imm=imm)
+        case 0b110:
+            return BLTU(rs1=rs1, rs2=rs2, imm=imm)
+        case 0b111:
+            return BGEU(rs1=rs1, rs2=rs2, imm=imm)
+    return None
 
 
 def decode_utype(value: fixedint.UInt32) -> Optional[UTypeInstruction]:

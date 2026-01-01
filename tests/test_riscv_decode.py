@@ -60,3 +60,14 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0xE2BFCC23)), None)
         self.assertEqual(decode(UInt32(0x804E5023)), None)
         self.assertEqual(decode(UInt32(0x000870A3)), None)
+
+    def test_btypes(self):
+        self.assertEqual(decode(UInt32(0x00100063)), inst.BEQ(0, 1, 1))
+        self.assertEqual(decode(UInt32(0xFFEF9FE3)), inst.BNE(31, 30, -1))
+        self.assertEqual(decode(UInt32(0xFE874EE3)), inst.BLT(14, 8, -4))
+        self.assertEqual(decode(UInt32(0x0C64DF63)), inst.BGE(9, 6, 222))
+        self.assertEqual(decode(UInt32(0x7FC16FE3)), inst.BLTU(2, 28, 4094))
+        self.assertEqual(decode(UInt32(0x81B6F063)), inst.BGEU(13, 27, -4096))
+        # values with invalid funct3 bits
+        self.assertEqual(decode(UInt32(0x00102063)), None)
+        self.assertEqual(decode(UInt32(0x7FC13FE3)), None)
