@@ -114,7 +114,7 @@ class RiscvInstruction(Instruction):
         Returns:
             fixedint.UInt32: The binary representation of this instruction.
         """
-        ...
+        raise NotImplementedError()
 
 
 class RTypeInstruction(RiscvInstruction):

@@ -197,6 +197,7 @@ def decode_itype_csrtype(
             return CSRRSI(rd=rd, csr=imm, uimm=rs1)
         case 0b1110011, 0b111:
             return CSRRCI(rd=rd, csr=imm, uimm=rs1)
+    return None
 
 
 def decode_stype(value: fixedint.UInt32) -> Optional[STypeInstruction]:

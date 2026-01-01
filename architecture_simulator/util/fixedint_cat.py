@@ -1,16 +1,16 @@
 import fixedint
 
 
-def concat(*nums: fixedint.FixedInt) -> fixedint.FixedInt:
+def concat(*nums):
     """Concatenates the given fixedints.
 
     Args:
-        *nums (fixedint.FixedInt): The integers to be concatenated. The least
+        *nums: The integers to be concatenated. The least
             significant bits must be given first, i.e. the first element will
             make the rightmost bits.
 
     Returns:
-        fixedint.FixedInt: The result of concatenating all values.
+        The result of concatenating all values as a fixedint with matching length.
     """
     width = 0
     val = 0
@@ -21,7 +21,7 @@ def concat(*nums: fixedint.FixedInt) -> fixedint.FixedInt:
     return cls(val)
 
 
-def concat32(*nums: fixedint.FixedInt) -> fixedint.UInt32:
+def concat32(*nums) -> fixedint.UInt32:
     """Concatenates the given fixedints and asserts that the result has 32 bits.
 
     Raises:
