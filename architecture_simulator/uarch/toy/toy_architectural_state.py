@@ -6,7 +6,7 @@ from architecture_simulator.uarch.memory.memory import Memory, AddressingType
 from architecture_simulator.isa.toy.toy_instructions import ToyInstruction
 from .toy_performance_metrics import ToyPerformanceMetrics
 from .SvgVisValues import SvgVisValues
-from architecture_simulator.util.fixedint_12 import UInt12
+from architecture_simulator.util.custom_fixedints import UInt12
 
 
 class ToyArchitecturalState:

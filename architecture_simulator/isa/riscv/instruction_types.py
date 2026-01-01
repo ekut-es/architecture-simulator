@@ -1,8 +1,9 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Optional, TYPE_CHECKING
+from typing import Optional, TYPE_CHECKING, ClassVar
 from architecture_simulator.util.fixedint_cat import concat32
 import fixedint
+from architecture_simulator.util.custom_fixedints import UInt3, UInt5, UInt7, UInt12
 
 from architecture_simulator.uarch.riscv.control_unit_signals import ControlUnitSignals
 from ..instruction import Instruction
@@ -15,12 +16,9 @@ if TYPE_CHECKING:
 
 @dataclass
 class RiscvInstruction(Instruction):
-    mnemonic: str
-    length: int = 4
-
-    def __init__(self, **kwargs):
-        """NOTE: I wrote a super long comment for why we use **kwargs here in architecture_simulator.isa.toy.toy_instructions.ToyInstruction"""
-        self.mnemonic = kwargs["mnemonic"]
+    mnemonic: ClassVar[str]
+    opcode: ClassVar[UInt7]
+    length = 4
 
     def behavior(self, architectural_state: RiscvArchitecturalState):
         """Make the instruction perform all its actions on the given architectural state.
@@ -117,6 +115,7 @@ class RiscvInstruction(Instruction):
         raise NotImplementedError()
 
 
+@dataclass
 class RTypeInstruction(RiscvInstruction):
     """Create an R-Type instruction
 
@@ -128,14 +127,12 @@ class RTypeInstruction(RiscvInstruction):
         funct7 (int): funct7 bits
     """
 
-    def __init__(self, rd: int, rs1: int, rs2: int, funct3: int, funct7: int, **args):
-        super().__init__(**args)
-        self.rs1 = rs1
-        self.rs2 = rs2
-        self.rd = rd
-        self.funct3 = fixedint.FixedInt(3, False)(funct3)
-        self.funct7 = fixedint.FixedInt(7, False)(funct7)
-        self.opcode = fixedint.FixedInt(7, False)(0b0110011)
+    rd: int
+    rs1: int
+    rs2: int
+    funct3: ClassVar[UInt3]
+    funct7: ClassVar[UInt7]
+    opcode = UInt7(0b0110011)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, x{self.rs1}, x{self.rs2}"
@@ -193,31 +190,30 @@ class RTypeInstruction(RiscvInstruction):
         )
 
     def encode(self):
-        rd = fixedint.FixedInt(5, False)(self.rd)
-        rs1 = fixedint.FixedInt(5, False)(self.rs1)
-        rs2 = fixedint.FixedInt(5, False)(self.rs2)
+        rd = UInt5(self.rd)
+        rs1 = UInt5(self.rs1)
+        rs2 = UInt5(self.rs2)
         return concat32(self.opcode, rd, self.funct3, rs1, rs2, self.funct7)
 
 
+@dataclass
 class ITypeInstruction(RiscvInstruction):
-    def __init__(
-        self, rd: int, rs1: int, imm: int, funct3: int, opcode: int = 0b0010011, **args
-    ):
-        """Create an I-Type instruction
+    """Create an I-Type instruction
 
-        Args:
-            imm (int): offset to be further progressed by the instruction
-            rs1 (int): source register 1
-            rd (int): destination register
-            funct3 (int): funct3 bits
-            opcode (int, optional): instruction opcode. Defaults to 0b0010011 (opcode for most i types).
-        """
-        super().__init__(**args)
-        self.rs1 = rs1
-        self.rd = rd
-        self.imm = (imm & (2**11) - 1) - (imm & 2**11)  # 12-bit sext
-        self.funct3 = fixedint.FixedInt(3, False)(funct3)
-        self.opcode = fixedint.FixedInt(7, False)(opcode)
+    Args:
+        imm (int): offset to be further progressed by the instruction
+        rs1 (int): source register 1
+        rd (int): destination register
+    """
+
+    rd: int
+    rs1: int
+    imm: int
+    funct3: ClassVar[UInt3]
+    opcode = UInt7(0b0010011)
+
+    def __post_init__(self):
+        self.imm = (self.imm & (2**11) - 1) - (self.imm & 2**11)  # 12-bit sext
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, x{self.rs1}, {self.imm}"
@@ -274,25 +270,25 @@ class ITypeInstruction(RiscvInstruction):
         )
 
     def encode(self):
-        rd = fixedint.FixedInt(5, False)(self.rd)
-        rs1 = fixedint.FixedInt(5, False)(self.rs1)
-        imm = fixedint.FixedInt(12, False)(self.imm)
+        rd = UInt5(self.rd)
+        rs1 = UInt5(self.rs1)
+        imm = UInt12(self.imm)
         return concat32(self.opcode, rd, self.funct3, rs1, imm)
 
 
+@dataclass
 class MemoryITypeInstruction(ITypeInstruction):
-    """A special class for memory type instructions because they should have a different __repr__."""
+    """Base class for I-Type load instructions.
 
-    def __init__(self, rd: int, rs1: int, imm: int, funct3: int, **args):
-        """Create an I-Type instruction that requires memory access
+    This class adds a different __repr__ method.
 
-        Args:
-            imm (int): offset to be further progressed by the instruction
-            rs1 (int): source register 1
-            rd (int): destination register
-            funct3 (int): funct3 bits
-        """
-        super().__init__(rd, rs1, imm, funct3=funct3, opcode=0b0000011, **args)
+    Args:
+        imm (int): offset to be further progressed by the instruction
+        rs1 (int): source register 1
+        rd (int): destination register
+    """
+
+    opcode = UInt7(0b0000011)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {self.imm}(x{self.rs1})"
@@ -312,40 +308,43 @@ class MemoryITypeInstruction(ITypeInstruction):
         )
 
 
+@dataclass
 class ShiftITypeInstruction(ITypeInstruction):
-    """A special class for shift type instructions because they require a different length immediate than normal I-Types."""
+    """Base class for I-Type shift instructions.
 
-    def __init__(self, rd: int, rs1: int, imm: int, **args):
-        """Create an I-Type instruction that requires shamt
+    This class applies a different length for the immediate.
 
-        Args:
-            imm (int): shift amount
-            rs1 (int): source register 1
-            rd (int): destination register
-        """
-        super().__init__(rd, rs1, imm, **args)
-        self.imm = imm & (2**5) - 1  # [0:5]
+    Args:
+        imm (int): offset to be further progressed by the instruction
+        rs1 (int): source register 1
+        rd (int): destination register
+    """
+
+    def __post_init__(self):
+        self.imm = self.imm & (2**5) - 1  # [0:5]
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, x{self.rs1}, {self.imm}"
 
 
+@dataclass
 class STypeInstruction(RiscvInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int, funct3: int, **args):
-        """Create an S-Type instruction
+    """Create an S-Type instruction
 
-        Args:
-            rs1 (int): source register 1
-            rs2 (int): source register 2
-            imm (int): offset to be added to the rs1
-            funct3 (int): funct3 bits
-        """
-        super().__init__(**args)
-        self.rs1 = rs1
-        self.rs2 = rs2
-        self.imm = (imm & 2047) - (imm & 2048)  # 12-bit sext
-        self.funct3 = fixedint.FixedInt(3, False)(funct3)
-        self.opcode = fixedint.FixedInt(7, False)(0b0100011)
+    Args:
+        rs1 (int): source register 1
+        rs2 (int): source register 2
+        imm (int): offset to be added to the rs1
+    """
+
+    rs1: int
+    rs2: int
+    imm: int
+    funct3: ClassVar[UInt3]
+    opcode = UInt7(0b0100011)
+
+    def __post_init__(self):
+        self.imm = (self.imm & 2047) - (self.imm & 2048)  # 12-bit sext
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rs2}, {self.imm}(x{self.rs1})"
@@ -375,29 +374,34 @@ class STypeInstruction(RiscvInstruction):
         )
 
     def encode(self):
-        imm = fixedint.FixedInt(12, False)(self.imm)
-        rs1 = fixedint.FixedInt(5, False)(self.rs1)
-        rs2 = fixedint.FixedInt(5, False)(self.rs2)
+        imm = UInt12(self.imm)
+        rs1 = UInt5(self.rs1)
+        rs2 = UInt5(self.rs2)
         return concat32(self.opcode, imm[0:5], self.funct3, rs1, rs2, imm[5:12])
 
 
+@dataclass
 class BTypeInstruction(RiscvInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int, funct3: int, **args):
-        """Create a B-Type instruction
-        Note: These B-Type-Instructions will actually set the pc to imm-length, because the simulator will always add the instruction length in bytes to the pc.
+    """Create a B-Type instruction
 
-        Args:
-            rs1 (int): source register 1
-            rs2 (int): source register 2
-            imm (int): offset to be added to the pc. Needs to be a 13 bit signed integer. Interpreted as number of bytes.
-            funct3 (int): funct3 bits
-        """
-        super().__init__(**args)
-        self.rs1 = rs1
-        self.rs2 = rs2
-        self.imm = (imm & 4095) - (imm & 4096)  # 13-bit sext
-        self.funct3 = fixedint.FixedInt(3, False)(funct3)
-        self.opcode = fixedint.FixedInt(7, False)(0b1100011)
+    Note: These B-Type-Instructions will actually set the pc to (imm - length), because the
+    simulator will always add the instruction length in bytes to the pc.
+
+    Args:
+        rs1 (int): source register 1
+        rs2 (int): source register 2
+        imm (int): offset to be added to the pc. Needs to be a 13 bit signed integer.
+            Interpreted as number of bytes.
+    """
+
+    rs1: int
+    rs2: int
+    imm: int
+    funct3: ClassVar[UInt3]
+    opcode = UInt7(0b1100011)
+
+    def __post_init__(self):
+        self.imm = (self.imm & 4095) - (self.imm & 4096)  # 13-bit sext
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rs1}, x{self.rs2}, {self.imm}"
@@ -430,28 +434,29 @@ class BTypeInstruction(RiscvInstruction):
         )
 
     def encode(self):
-        rs1 = fixedint.FixedInt(5, False)(self.rs1)
-        rs2 = fixedint.FixedInt(5, False)(self.rs2)
+        rs1 = UInt5(self.rs1)
+        rs2 = UInt5(self.rs2)
         imm = fixedint.FixedInt(13, False)(self.imm)
-        funct3 = fixedint.FixedInt(3, False)(self.funct3)
+        funct3 = UInt3(self.funct3)
         return concat32(
             self.opcode, imm[11:12], imm[1:5], funct3, rs1, rs2, imm[5:11], imm[12:13]
         )
 
 
+@dataclass
 class UTypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, imm: int, opcode: int, **args):
-        """Create a U-Type instruction.
+    """Create a U-Type instruction.
 
-        Args:
-            rd (int): destination register
-            imm (int): 20 bit immediate
-            opcode (int): instruction opcode
-        """
-        super().__init__(**args)
-        self.rd = rd
-        self.imm = (imm & (2**19) - 1) - (imm & 2**19)  # 20-bit sext
-        self.opcode = fixedint.FixedInt(7, False)(opcode)
+    Args:
+        rd (int): destination register
+        imm (int): 20 bit immediate
+    """
+
+    rd: int
+    imm: int
+
+    def __post_init__(self):
+        self.imm = (self.imm & (2**19) - 1) - (self.imm & 2**19)  # 20-bit sext
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {self.imm}"
@@ -477,24 +482,25 @@ class UTypeInstruction(RiscvInstruction):
         return None, None, None, None, self.imm << 12
 
     def encode(self):
-        rd = fixedint.FixedInt(5, False)(self.rd)
+        rd = UInt5(self.rd)
         imm = fixedint.FixedInt(20, False)(self.imm)
         return concat32(self.opcode, rd, imm)
 
 
+@dataclass
 class JTypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, imm: int, opcode: int, **args):
-        """Create a J Type instruction.
+    """Create a J Type instruction.
 
-        Args:
-            rd (int): Destination register
-            imm (int): 21 bit immediate
-            opcode (int): instruction opcode
-        """
-        super().__init__(**args)
-        self.rd = rd
-        self.imm = (imm & (2**20) - 1) - (imm & 2**20)  # 21-bit sext
-        self.opcode = fixedint.FixedInt(7, False)(opcode)
+    Args:
+        rd (int): Destination register
+        imm (int): 21 bit immediate
+    """
+
+    rd: int
+    imm: int
+
+    def __post_init__(self):
+        self.imm = (self.imm & (2**20) - 1) - (self.imm & 2**20)  # 21-bit sext
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {self.imm}"
@@ -534,7 +540,7 @@ class JTypeInstruction(RiscvInstruction):
         return None, None, None, None, self.imm
 
     def encode(self):
-        rd = fixedint.FixedInt(5, False)(self.rd)
+        rd = UInt5(self.rd)
         imm = fixedint.FixedInt(21, False)(self.imm)
         return concat32(self.opcode, rd, imm[12:20], imm[11:12], imm[1:11], imm[20:21])
 
@@ -548,57 +554,58 @@ class FenceTypeInstruction(RiscvInstruction):
     #    return f"{self.mnemonic}"
 
 
+@dataclass
 class CSRTypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, csr: int, rs1: int, funct3: int, **args):
-        """Create a CSR-Type instruction
+    """Create a CSR-Type instruction
 
-        Args:
-            rd (int): register destination
-            csr (int): the control/status register's index
-            rs1 (int): source register 1
-            funct3 (int): funct3 bits
-        """
-        super().__init__(**args)
-        self.rd = rd
-        self.csr = csr
-        self.rs1 = rs1
-        self.funct3 = fixedint.FixedInt(3, False)(funct3)
-        self.opcode = fixedint.FixedInt(7, False)(0b1110011)
+    Args:
+        rd (int): register destination
+        csr (int): the control/status register's index
+        rs1 (int): source register 1
+    """
+
+    rd: int
+    csr: int
+    rs1: int
+    funct3: ClassVar[UInt3]
+    opcode = UInt7(0b1110011)
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {hex(self.csr)}, x{self.rs1}"
 
     def encode(self):
-        rd = fixedint.FixedInt(5, False)(self.rd)
-        rs1 = fixedint.FixedInt(5, False)(self.rs1)
-        csr = fixedint.FixedInt(12, False)(self.csr)
+        rd = UInt5(self.rd)
+        rs1 = UInt5(self.rs1)
+        csr = UInt12(self.csr)
         return concat32(self.opcode, rd, self.funct3, rs1, csr)
 
 
+@dataclass
 class CSRITypeInstruction(RiscvInstruction):
-    def __init__(self, rd: int, csr: int, uimm: int, funct3: int, **args):
-        """Create a CSRI-Type instruction
+    """Create a CSRI-Type instruction
 
-        Args:
-            rd (int): register destination
-            csr (int): the control/status register's index
-            uimm (int): immediate
-            funct3 (int): funct3 bits
-        """
-        super().__init__(**args)
-        self.rd = rd
-        self.csr = csr
-        self.uimm = uimm & (2**5) - 1  # [0:5]
-        self.funct3 = fixedint.FixedInt(3, False)(funct3)
-        self.opcode = fixedint.FixedInt(7, False)(0b1110011)
+    Args:
+        rd (int): register destination
+        csr (int): the control/status register's index
+        uimm (int): immediate
+    """
+
+    rd: int
+    csr: int
+    uimm: int
+    funct3: ClassVar[UInt3]
+    opcode = UInt7(0b1110011)
+
+    def __post_init__(self):
+        self.uimm = self.uimm & (2**5) - 1  # [0:5]
 
     def __repr__(self) -> str:
         return f"{self.mnemonic} x{self.rd}, {hex(self.csr)}, {self.uimm}"
 
     def encode(self):
-        rd = fixedint.FixedInt(5, False)(self.rd)
-        uimm = fixedint.FixedInt(5, False)(self.uimm)
-        csr = fixedint.FixedInt(12, False)(self.csr)
+        rd = UInt5(self.rd)
+        uimm = UInt5(self.uimm)
+        csr = UInt12(self.csr)
         return concat32(self.opcode, rd, self.funct3, uimm, csr)
 
 
@@ -608,8 +615,7 @@ class EmptyInstruction(RiscvInstruction):
     But you would have to figure out when to stop the pipeline then.
     """
 
-    def __init__(self, **kwargs):
-        super().__init__(mnemonic="Empty")
+    mnemonic = "Empty"
 
     def access_register_file(
         self, architectural_state: RiscvArchitecturalState

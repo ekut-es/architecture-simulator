@@ -1,9 +1,10 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING, Type, ClassVar
 from fixedint import UInt16
 from ..instruction import Instruction
 from architecture_simulator.uarch.toy.SvgVisValues import SvgVisValues
-from architecture_simulator.util.fixedint_12 import UInt12
+from architecture_simulator.util.custom_fixedints import UInt12
+from dataclasses import dataclass
 
 if TYPE_CHECKING:
     from architecture_simulator.uarch.toy.toy_architectural_state import (
@@ -11,24 +12,18 @@ if TYPE_CHECKING:
     )
 
 
+@dataclass
 class ToyInstruction(Instruction):
     """Base class for all Toy instructions.
     Instructions which do not need an address are directly based on this class.
     """
 
-    length: int = 1
+    mnemonic: ClassVar[str]
+    opcode: ClassVar[int]
+    length = 1
 
-    def __init__(self, address=0, **kwargs):
-        """"""
-        """NOTE: I use **kwargs here because otherwise, the parser has to create objects from the 'class objects'.
-        Since it only knows if the instruction it is currently looking at is an AddressTypeInstruction or a
-        normal ToyInstruction and since it doesnt know which exact subclass it is, it can not know which
-        constructor the current instruction has. So to fix this, we use **kwargs for the arguments which we do
-        need to fill in in the parser. If you have a better solution (that does not involve creating a separate
-        if-case for each instruction), go ahead and change this."""
-        self.mnemonic = kwargs["mnemonic"].upper()
-        self.opcode = int(kwargs["opcode"]) % 16
-        self.address = address % 4096
+    def __post_init__(self):
+        self.mnemonic = self.mnemonic.upper()
 
     def __repr__(self):
         return self.mnemonic.upper()
@@ -48,7 +43,7 @@ class ToyInstruction(Instruction):
         Returns:
             int: machine code
         """
-        return (self.opcode << 12) + self.address
+        return self.opcode << 12
 
     def __int__(self) -> int:
         return self.to_integer()
@@ -110,23 +105,29 @@ class ToyInstruction(Instruction):
         elif opcode == 7:
             return XOR(address)
         elif opcode == 8:
-            return NOT(address)
+            return NOT()
         elif opcode == 9:
-            return INC(address)
+            return INC()
         elif opcode == 10:
-            return DEC(address)
+            return DEC()
         elif opcode == 11:
-            return ZRO(address)
+            return ZRO()
         else:
-            return NOP(address)
+            return NOP()
 
 
+@dataclass
 class AddressTypeInstruction(ToyInstruction):
-    """Base class for all instructions which do use an address."""
+    """Base class for all instructions which do use an address.
 
-    def __init__(self, address: int, **kwargs):
-        super().__init__(**kwargs)
-        self.address = address % 4096
+    Args:
+        address (int): Memory address to be used by the instruction.
+    """
+
+    address: int
+
+    def __post_init__(self):
+        self.address = self.address % 4096  # 12 bit address
 
     def __repr__(self):
         return f"{self.mnemonic.upper()} 0x{self.address:03X}"
@@ -136,10 +137,13 @@ class AddressTypeInstruction(ToyInstruction):
             return super().__eq__(other) and self.address == other.address
         return False
 
+    def to_integer(self) -> int:
+        return (self.opcode << 12) + self.address
+
 
 class STO(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="STO", opcode=0, address=address)
+    mnemonic = "STO"
+    opcode = 0
 
     def behavior(self, state: ToyArchitecturalState):
         """MEM[address] = ACCU"""
@@ -148,8 +152,8 @@ class STO(AddressTypeInstruction):
 
 
 class LDA(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="LDA", opcode=1, address=address)
+    mnemonic = "LDA"
+    opcode = 1
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU = MEM[address]"""
@@ -161,8 +165,8 @@ class LDA(AddressTypeInstruction):
 
 
 class BRZ(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="BRZ", opcode=2, address=address)
+    mnemonic = "BRZ"
+    opcode = 2
 
     def behavior(self, state: ToyArchitecturalState):
         """PC = ADDRESS if (ACCU == 0)"""
@@ -173,8 +177,8 @@ class BRZ(AddressTypeInstruction):
 
 
 class ADD(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="ADD", opcode=3, address=address)
+    mnemonic = "ADD"
+    opcode = 3
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU += MEM[address]"""
@@ -188,8 +192,8 @@ class ADD(AddressTypeInstruction):
 
 
 class SUB(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="SUB", opcode=4, address=address)
+    mnemonic = "SUB"
+    opcode = 4
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU -= MEM[address]"""
@@ -203,8 +207,8 @@ class SUB(AddressTypeInstruction):
 
 
 class OR(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="OR", opcode=5, address=address)
+    mnemonic = "OR"
+    opcode = 5
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU |= MEM[address]"""
@@ -218,8 +222,8 @@ class OR(AddressTypeInstruction):
 
 
 class AND(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="AND", opcode=6, address=address)
+    mnemonic = "AND"
+    opcode = 6
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU &= MEM[address]"""
@@ -233,8 +237,8 @@ class AND(AddressTypeInstruction):
 
 
 class XOR(AddressTypeInstruction):
-    def __init__(self, address: int):
-        super().__init__(mnemonic="XOR", opcode=7, address=address)
+    mnemonic = "XOR"
+    opcode = 7
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU ^= MEM[address]"""
@@ -248,8 +252,8 @@ class XOR(AddressTypeInstruction):
 
 
 class NOT(ToyInstruction):
-    def __init__(self, address=0) -> None:
-        super().__init__(mnemonic="NOT", opcode=8, address=address)
+    mnemonic = "NOT"
+    opcode = 8
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU = ~ACCU"""
@@ -260,8 +264,8 @@ class NOT(ToyInstruction):
 
 
 class INC(ToyInstruction):
-    def __init__(self, address=0) -> None:
-        super().__init__(mnemonic="INC", opcode=9, address=address)
+    mnemonic = "INC"
+    opcode = 9
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU += 1"""
@@ -273,8 +277,8 @@ class INC(ToyInstruction):
 
 
 class DEC(ToyInstruction):
-    def __init__(self, address=0) -> None:
-        super().__init__(mnemonic="DEC", opcode=10, address=address)
+    mnemonic = "DEC"
+    opcode = 10
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU -= 1"""
@@ -286,8 +290,8 @@ class DEC(ToyInstruction):
 
 
 class ZRO(ToyInstruction):
-    def __init__(self, address=0) -> None:
-        super().__init__(mnemonic="ZRO", opcode=11, address=address)
+    mnemonic = "ZRO"
+    opcode = 11
 
     def behavior(self, state: ToyArchitecturalState):
         """ACCU = 0"""
@@ -296,8 +300,8 @@ class ZRO(ToyInstruction):
 
 
 class NOP(ToyInstruction):
-    def __init__(self, address=0) -> None:
-        super().__init__(mnemonic="NOP", opcode=12, address=address)
+    mnemonic = "NOP"
+    opcode = 12
 
     def behavior(self, state: ToyArchitecturalState):
         """no operation"""

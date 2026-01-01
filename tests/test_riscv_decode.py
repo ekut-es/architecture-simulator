@@ -40,8 +40,8 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x3F3BCB03)), inst.LBU(22, 23, 1011))
         self.assertEqual(decode(UInt32(0x811CDC03)), inst.LHU(24, 25, -2031))
         self.assertEqual(decode(UInt32(0x777D8D67)), inst.JALR(26, 27, 1911))
-        self.assertEqual(decode(UInt32(0x00000073)), inst.ECALL(28, 29, 111))
-        self.assertEqual(decode(UInt32(0x00100073)), inst.EBREAK(30, 31, 1823))
+        self.assertEqual(decode(UInt32(0x00000073)), inst.ECALL())
+        self.assertEqual(decode(UInt32(0x00100073)), inst.EBREAK())
         # values with invalid "unused" bits
         self.assertEqual(decode(UInt32(0x11F59513)), None)
         self.assertEqual(decode(UInt32(0x8006D613)), None)
@@ -50,6 +50,7 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x03100073)), None)
 
     def test_stypes(self):
+        decode(UInt32(0xE2BF8C23))
         self.assertEqual(decode(UInt32(0xE2BF8C23)), inst.SB(31, 11, -456))
         self.assertEqual(decode(UInt32(0x1CBF8423)), inst.SB(31, 11, 456))
         self.assertEqual(decode(UInt32(0x804E1023)), inst.SH(28, 4, -2048))
@@ -62,8 +63,8 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x000870A3)), None)
 
     def test_btypes(self):
-        self.assertEqual(decode(UInt32(0x00100063)), inst.BEQ(0, 1, 1))
-        self.assertEqual(decode(UInt32(0xFFEF9FE3)), inst.BNE(31, 30, -1))
+        self.assertEqual(decode(UInt32(0x00100063)), inst.BEQ(0, 1, 0))
+        self.assertEqual(decode(UInt32(0xFFEF9FE3)), inst.BNE(31, 30, -2))
         self.assertEqual(decode(UInt32(0xFE874EE3)), inst.BLT(14, 8, -4))
         self.assertEqual(decode(UInt32(0x0C64DF63)), inst.BGE(9, 6, 222))
         self.assertEqual(decode(UInt32(0x7FC16FE3)), inst.BLTU(2, 28, 4094))
@@ -81,8 +82,8 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x80000317)), inst.AUIPC(6, -524288))
 
     def test_jtypes(self):
-        self.assertEqual(decode(UInt32(0x00000FEF)), inst.JAL(31, 1))
-        self.assertEqual(decode(UInt32(0x7FFFFF6F)), inst.JAL(30, 1048575))
+        self.assertEqual(decode(UInt32(0x00000FEF)), inst.JAL(31, 0))
+        self.assertEqual(decode(UInt32(0x7FFFFF6F)), inst.JAL(30, 1048574))
         self.assertEqual(decode(UInt32(0x00000EEF)), inst.JAL(29, -2097152))
         self.assertEqual(decode(UInt32(0x9B5DE06F)), inst.JAL(0, -136780))
         self.assertEqual(decode(UInt32(0x4FA4F56F)), inst.JAL(10, 324858))

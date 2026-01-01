@@ -186,7 +186,7 @@ def decode_stype(value: fixedint.UInt32) -> Optional[STypeInstruction]:
     funct3 = int(value[12:15])
     rs1 = int(value[15:20])
     rs2 = int(value[20:25])
-    imm = concat(value[7:12], value[25:32])
+    imm = int(concat(value[7:12], value[25:32]))
     if opcode != 0b0100011:
         return None
     match funct3:
@@ -213,12 +213,14 @@ def decode_btype(value: fixedint.UInt32) -> Optional[BTypeInstruction]:
     funct3 = int(value[12:15])
     rs1 = int(value[15:20])
     rs2 = int(value[20:25])
-    imm = concat(
-        fixedint.FixedInt(1, False)(0),
-        value[8:12],
-        value[25:31],
-        value[7:8],
-        value[31:32],
+    imm = int(
+        concat(
+            fixedint.FixedInt(1, False)(0),
+            value[8:12],
+            value[25:31],
+            value[7:8],
+            value[31:32],
+        )
     )
     if opcode != 0b1100011:
         return None
@@ -273,11 +275,13 @@ def decode_jtype(value: fixedint.UInt32) -> Optional[JTypeInstruction]:
     if opcode != 0b1101111:
         return None
     rd = int(value[7:12])
-    imm = concat(
-        fixedint.FixedInt(1, False)(0),
-        value[21:31],
-        value[20:21],
-        value[12:20],
-        value[31:32],
+    imm = int(
+        concat(
+            fixedint.FixedInt(1, False)(0),
+            value[21:31],
+            value[20:21],
+            value[12:20],
+            value[31:32],
+        )
     )
     return instr.JAL(rd=rd, imm=imm)
