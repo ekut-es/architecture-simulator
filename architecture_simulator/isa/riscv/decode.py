@@ -3,6 +3,7 @@ from .rv32i_instructions import (
     ADDI,
     AND,
     ANDI,
+    AUIPC,
     BEQ,
     BGE,
     BGEU,
@@ -11,16 +12,24 @@ from .rv32i_instructions import (
     BNE,
     BTypeInstruction,
     CSRITypeInstruction,
+    CSRRC,
+    CSRRCI,
+    CSRRS,
+    CSRRSI,
+    CSRRW,
+    CSRRWI,
     CSRTypeInstruction,
     EBREAK,
     ECALL,
     ITypeInstruction,
+    JAL,
     JALR,
     JTypeInstruction,
     LB,
     LBU,
     LH,
     LHU,
+    LUI,
     LW,
     OR,
     ORI,
@@ -44,9 +53,6 @@ from .rv32i_instructions import (
     UTypeInstruction,
     XOR,
     XORI,
-    LUI,
-    AUIPC,
-    JAL,
 )
 from typing import Optional, Union
 import fixedint
@@ -69,7 +75,7 @@ def decode(value: fixedint.UInt32) -> Optional[RiscvInstruction]:
         case 0b0110011:
             return decode_rtype(value)
         case 0b0010011 | 0b0000011 | 0b1100111 | 0b1110011:
-            return decode_itype(value)
+            return decode_itype_csrtype(value)
         case 0b0100011:
             return decode_stype(value)
         case 0b1100011:
@@ -78,8 +84,6 @@ def decode(value: fixedint.UInt32) -> Optional[RiscvInstruction]:
             return decode_utype(value)
         case 0b1101111:
             return decode_jtype(value)
-        case 0b1110011:
-            return decode_csrtype(value)
     return None
 
 
@@ -125,15 +129,18 @@ def decode_rtype(value: fixedint.UInt32) -> Optional[RTypeInstruction]:
     return None
 
 
-def decode_itype(value: fixedint.UInt32) -> Optional[ITypeInstruction]:
-    """Turns a 32 bit value into the corresponding I-Type instruction.
+def decode_itype_csrtype(
+    value: fixedint.UInt32,
+) -> Union[ITypeInstruction, CSRTypeInstruction, CSRITypeInstruction, None]:
+    """Turns a 32 bit value into the corresponding I-/CSR-/CSRI-Type instruction.
 
     Args:
         value (fixedint.UInt32): Encoded instruction.
 
     Returns:
-        Optional[ITypeInstruction]: None if the value is invalid, unsupported by the
-            simulator or not an I-Type instruction. Else the corresponding instruction.
+        Union[ITypeInstruction, CSRTypeInstruction, CSRITypeInstruction, None]: None
+            if the value is invalid, unsupported by the simulator or the instruction
+            would not be of a valid type. Else the corresponding instruction.
     """
     opcode = value[:7]
     rd = int(value[7:12])
@@ -178,6 +185,18 @@ def decode_itype(value: fixedint.UInt32) -> Optional[ITypeInstruction]:
                 return ECALL()
             elif value == 0x00100073:
                 return EBREAK()
+        case 0b1110011, 0b001:
+            return CSRRW(rd=rd, csr=imm, rs1=rs1)
+        case 0b1110011, 0b010:
+            return CSRRS(rd=rd, csr=imm, rs1=rs1)
+        case 0b1110011, 0b011:
+            return CSRRC(rd=rd, csr=imm, rs1=rs1)
+        case 0b1110011, 0b101:
+            return CSRRWI(rd=rd, csr=imm, uimm=rs1)
+        case 0b1110011, 0b110:
+            return CSRRSI(rd=rd, csr=imm, uimm=rs1)
+        case 0b1110011, 0b111:
+            return CSRRCI(rd=rd, csr=imm, uimm=rs1)
 
 
 def decode_stype(value: fixedint.UInt32) -> Optional[STypeInstruction]:
@@ -289,9 +308,3 @@ def decode_jtype(value: fixedint.UInt32) -> Optional[JTypeInstruction]:
         value[31:32],
     )
     return JAL(rd=rd, imm=imm)
-
-
-def decode_csrtype(
-    value: fixedint.UInt32,
-) -> Union[CSRTypeInstruction, CSRITypeInstruction, None]:
-    ...

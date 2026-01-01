@@ -86,3 +86,13 @@ class TestRiscvEncoding(unittest.TestCase):
         self.assertEqual(decode(UInt32(0x00000EEF)), inst.JAL(29, -2097152))
         self.assertEqual(decode(UInt32(0x9B5DE06F)), inst.JAL(0, -136780))
         self.assertEqual(decode(UInt32(0x4FA4F56F)), inst.JAL(10, 324858))
+
+    def test_csrtypes(self):
+        self.assertEqual(decode(UInt32(0x00001073)), inst.CSRRW(0, 0, 0))
+        self.assertEqual(decode(UInt32(0x7FFB2FF3)), inst.CSRRS(31, 2047, 22))
+        self.assertEqual(decode(UInt32(0x4577B273)), inst.CSRRC(4, 1111, 15))
+
+    def test_csritypes(self):
+        self.assertEqual(decode(UInt32(0x0000D073)), inst.CSRRWI(0, 0, 1))
+        self.assertEqual(decode(UInt32(0x7FFFEFF3)), inst.CSRRSI(31, 2047, 31))
+        self.assertEqual(decode(UInt32(0x4577F273)), inst.CSRRCI(4, 1111, 15))
