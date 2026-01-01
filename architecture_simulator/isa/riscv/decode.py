@@ -82,6 +82,22 @@ def decode_rtype(value: fixedint.UInt32) -> Optional[RTypeInstruction]:
             return instr.OR(rd=rd, rs1=rs1, rs2=rs2)
         case 0b111, 0b0000000:
             return instr.AND(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b000, 0b0000001:
+            return instr.MUL(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b001, 0b0000001:
+            return instr.MULH(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b011, 0b0000001:
+            return instr.MULHU(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b010, 0b0000001:
+            return instr.MULHSU(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b100, 0b0000001:
+            return instr.DIV(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b101, 0b0000001:
+            return instr.DIVU(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b110, 0b0000001:
+            return instr.REM(rd=rd, rs1=rs1, rs2=rs2)
+        case 0b111, 0b0000001:
+            return instr.REMU(rd=rd, rs1=rs1, rs2=rs2)
     return None
 
 
