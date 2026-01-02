@@ -6,6 +6,7 @@ import CurrentInstructionArrow from "../CurrentInstructionArrow.vue";
 
 import { useRiscvSimulationStore } from "@/js/riscv_simulation_store";
 import { riscvSettings } from "@/js/riscv_settings";
+import { valuesTooltipText } from "@/js/util";
 
 const table = ref(null);
 const followCheckbox = ref(null);
@@ -19,6 +20,7 @@ const dataMemoryEntries = computed(() => {
         result.push({
             hexAdress: entry[0][1],
             value: entry[1][riscvSettings.memoryRepresentation.value],
+            values: entry[1],
             doHighlight: simulationStore.hasStarted && entry[2],
         });
     }
@@ -53,6 +55,7 @@ watchEffect(() => {
             value: entry[1],
             stage: entry[2],
             error: simulationStore.instructionErrored(entry[0][0]),
+            values: entry[3],
         };
         // update the current instruction row if the matching indicator is in the list
         // else just keep the old row
@@ -143,13 +146,16 @@ watch(
                                 <!-- The actual address -->
                                 {{ entry.hexAddress }}
                             </td>
-                            <td>{{ entry.value }}</td>
+                            <td :title="valuesTooltipText(entry)">
+                                {{ entry.value }}
+                            </td>
                         </tr>
                     </template>
                     <!-- Data memory entries -->
                     <tr v-for="entry of dataMemoryEntries">
                         <td>{{ entry.hexAdress }}</td>
                         <td
+                            :title="valuesTooltipText(entry)"
                             :class="[
                                 { highlight: entry.doHighlight },
                                 'text-end',
