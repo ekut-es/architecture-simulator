@@ -1663,7 +1663,7 @@ class TestRiscvInstructions(unittest.TestCase):
     def test_ebreak(self):
         state = RiscvArchitecturalState(register_file=RegisterFile(registers=()))
         with self.assertRaises(InstructionNotImplemented) as cm:
-            instr = EBREAK(imm=0, rs1=0, rd=0)
+            instr = EBREAK()
             state = instr.behavior(state)
         self.assertEqual(cm.exception, InstructionNotImplemented(mnemonic="ebreak"))
 
@@ -2368,10 +2368,10 @@ class TestRiscvInstructions(unittest.TestCase):
         self.assertEqual(i_type_ex_ori.__repr__(), "ori x31, x30, -12")
 
         # Test e-instructions
-        i_type_ex_ecall = ECALL(rd=0, rs1=0, imm=0)
+        i_type_ex_ecall = ECALL()
         self.assertEqual(i_type_ex_ecall.__repr__(), "ecall")
 
-        i_type_ex_ebreak = EBREAK(rd=0, rs1=0, imm=0)
+        i_type_ex_ebreak = EBREAK()
         self.assertEqual(i_type_ex_ebreak.__repr__(), "ebreak")
 
         # Test instructions that use memory layout

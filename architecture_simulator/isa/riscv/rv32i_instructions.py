@@ -3,6 +3,7 @@ from struct import unpack
 from typing import Optional, Type, TYPE_CHECKING
 from dataclasses import dataclass
 import fixedint
+from architecture_simulator.util.custom_fixedints import UInt3, UInt5, UInt7, UInt12
 
 from architecture_simulator.uarch.riscv.control_unit_signals import ControlUnitSignals
 from .instruction_types import (
@@ -35,8 +36,9 @@ class InstructionNotImplemented(NotImplementedError):
 
 
 class ADD(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="add")
+    funct3 = UInt3(0b000)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "add"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -66,8 +68,9 @@ class ADD(RTypeInstruction):
 
 
 class SUB(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sub")
+    funct3 = UInt3(0b000)
+    funct7 = UInt7(0b0100000)
+    mnemonic = "sub"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -97,8 +100,9 @@ class SUB(RTypeInstruction):
 
 
 class SLL(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sll")
+    funct3 = UInt3(0b001)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "sll"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -132,8 +136,9 @@ class SLL(RTypeInstruction):
 
 
 class SLT(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="slt")
+    funct3 = UInt3(0b010)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "slt"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -167,8 +172,9 @@ class SLT(RTypeInstruction):
 
 
 class SLTU(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sltu")
+    funct3 = UInt3(0b011)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "sltu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -202,8 +208,9 @@ class SLTU(RTypeInstruction):
 
 
 class XOR(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="xor")
+    funct3 = UInt3(0b100)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "xor"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -235,8 +242,9 @@ class XOR(RTypeInstruction):
 
 
 class SRL(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="srl")
+    funct3 = UInt3(0b101)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "srl"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -270,8 +278,9 @@ class SRL(RTypeInstruction):
 
 
 class SRA(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="sra")
+    funct3 = UInt3(0b101)
+    funct7 = UInt7(0b0100000)
+    mnemonic = "sra"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -307,8 +316,9 @@ class SRA(RTypeInstruction):
 
 
 class OR(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="or")
+    funct3 = UInt3(0b110)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "or"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -340,8 +350,9 @@ class OR(RTypeInstruction):
 
 
 class AND(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="and")
+    funct3 = UInt3(0b111)
+    funct7 = UInt7(0b0000000)
+    mnemonic = "and"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -373,8 +384,8 @@ class AND(RTypeInstruction):
 
 
 class ADDI(ITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="addi")
+    funct3 = UInt3(0b000)
+    mnemonic = "addi"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -396,8 +407,8 @@ class ADDI(ITypeInstruction):
 
 
 class SLTI(ITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="slti")
+    funct3 = UInt3(0b010)
+    mnemonic = "slti"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -419,8 +430,8 @@ class SLTI(ITypeInstruction):
 
 
 class SLTIU(ITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="sltiu")
+    funct3 = UInt3(0b011)
+    mnemonic = "sltiu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -444,8 +455,8 @@ class SLTIU(ITypeInstruction):
 
 
 class XORI(ITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="xori")
+    funct3 = UInt3(0b100)
+    mnemonic = "xori"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -467,8 +478,8 @@ class XORI(ITypeInstruction):
 
 
 class ORI(ITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="ori")
+    funct3 = UInt3(0b110)
+    mnemonic = "ori"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -490,8 +501,8 @@ class ORI(ITypeInstruction):
 
 
 class ANDI(ITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="andi")
+    funct3 = UInt3(0b111)
+    mnemonic = "andi"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -513,8 +524,8 @@ class ANDI(ITypeInstruction):
 
 
 class SLLI(ShiftITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="slli")
+    funct3 = UInt3(0b001)
+    mnemonic = "slli"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -536,8 +547,8 @@ class SLLI(ShiftITypeInstruction):
 
 
 class SRLI(ShiftITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="srli")
+    funct3 = UInt3(0b101)
+    mnemonic = "srli"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -559,8 +570,8 @@ class SRLI(ShiftITypeInstruction):
 
 
 class SRAI(ShiftITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="srai")
+    funct3 = UInt3(0b101)
+    mnemonic = "srai"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -580,10 +591,13 @@ class SRAI(ShiftITypeInstruction):
         result = int(left >> right)
         return (None, result)
 
+    def encode(self):
+        return super().encode() | (2**30)
+
 
 class LB(MemoryITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lb")
+    funct3 = UInt3(0b000)
+    mnemonic = "lb"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -624,8 +638,8 @@ class LB(MemoryITypeInstruction):
 
 
 class LH(MemoryITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lh")
+    funct3 = UInt3(0b001)
+    mnemonic = "lh"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -667,8 +681,8 @@ class LH(MemoryITypeInstruction):
 
 
 class LW(MemoryITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lw")
+    funct3 = UInt3(0b010)
+    mnemonic = "lw"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -704,8 +718,8 @@ class LW(MemoryITypeInstruction):
 
 
 class LBU(MemoryITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lbu")
+    funct3 = UInt3(0b100)
+    mnemonic = "lbu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -742,8 +756,8 @@ class LBU(MemoryITypeInstruction):
 
 
 class LHU(MemoryITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="lhu")
+    funct3 = UInt3(0b101)
+    mnemonic = "lhu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -779,8 +793,9 @@ class LHU(MemoryITypeInstruction):
 
 
 class JALR(ITypeInstruction):
-    def __init__(self, rd: int, rs1: int, imm: int):
-        super().__init__(rd, rs1, imm, mnemonic="jalr")
+    funct3 = UInt3(0b000)
+    opcode = UInt7(0b1100111)
+    mnemonic = "jalr"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -818,8 +833,12 @@ class JALR(ITypeInstruction):
 
 
 class ECALL(ITypeInstruction):
-    def __init__(self, rd=0, rs1=0, imm=0):
-        super().__init__(0, 0, 0, mnemonic="ecall")
+    funct3 = UInt3(0b000)
+    opcode = UInt7(0b1110011)
+    mnemonic = "ecall"
+
+    def __init__(self):
+        super().__init__(rd=0, rs1=0, imm=0)
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -886,8 +905,12 @@ class ECALL(ITypeInstruction):
 
 
 class EBREAK(ITypeInstruction):
-    def __init__(self, rd=0, rs1=0, imm=1):
-        super().__init__(0, 0, 1, mnemonic="ebreak")
+    opcode = UInt7(0b1110011)
+    funct3 = UInt3(0b000)
+    mnemonic = "ebreak"
+
+    def __init__(self):
+        super().__init__(rd=0, rs1=0, imm=1)
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -901,8 +924,8 @@ class EBREAK(ITypeInstruction):
 
 
 class SB(STypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1, rs2, imm, mnemonic="sb")
+    funct3 = UInt3(0b000)
+    mnemonic = "sb"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -945,8 +968,8 @@ class SB(STypeInstruction):
 
 
 class SH(STypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1, rs2, imm, mnemonic="sh")
+    funct3 = UInt3(0b001)
+    mnemonic = "sh"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -990,8 +1013,8 @@ class SH(STypeInstruction):
 
 
 class SW(STypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1, rs2, imm, mnemonic="sw")
+    funct3 = UInt3(0b010)
+    mnemonic = "sw"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1032,8 +1055,8 @@ class SW(STypeInstruction):
 
 
 class BEQ(BTypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="beq")
+    funct3 = UInt3(0b000)
+    mnemonic = "beq"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1055,8 +1078,8 @@ class BEQ(BTypeInstruction):
 
 
 class BNE(BTypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bne")
+    funct3 = UInt3(0b001)
+    mnemonic = "bne"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1078,8 +1101,8 @@ class BNE(BTypeInstruction):
 
 
 class BLT(BTypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="blt")
+    funct3 = UInt3(0b100)
+    mnemonic = "blt"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1102,8 +1125,8 @@ class BLT(BTypeInstruction):
 
 
 class BGE(BTypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bge")
+    funct3 = UInt3(0b101)
+    mnemonic = "bge"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1126,8 +1149,8 @@ class BGE(BTypeInstruction):
 
 
 class BLTU(BTypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bltu")
+    funct3 = UInt3(0b110)
+    mnemonic = "bltu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1149,8 +1172,8 @@ class BLTU(BTypeInstruction):
 
 
 class BGEU(BTypeInstruction):
-    def __init__(self, rs1: int, rs2: int, imm: int):
-        super().__init__(rs1=rs1, rs2=rs2, imm=imm, mnemonic="bgeu")
+    funct3 = UInt3(0b111)
+    mnemonic = "bgeu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1172,8 +1195,8 @@ class BGEU(BTypeInstruction):
 
 
 class LUI(UTypeInstruction):
-    def __init__(self, rd: int, imm: int):
-        super().__init__(rd, imm, mnemonic="lui")
+    opcode = UInt7(0b0110111)
+    mnemonic = "lui"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1199,8 +1222,8 @@ class LUI(UTypeInstruction):
 
 
 class AUIPC(UTypeInstruction):
-    def __init__(self, rd: int, imm: int):
-        super().__init__(rd, imm, mnemonic="auipc")
+    opcode = UInt7(0b0010111)
+    mnemonic = "auipc"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1235,8 +1258,8 @@ class AUIPC(UTypeInstruction):
 
 
 class JAL(JTypeInstruction):
-    def __init__(self, rd: int, imm: int):
-        super().__init__(rd, imm, mnemonic="jal")
+    opcode = UInt7(0b1101111)
+    mnemonic = "jal"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1252,9 +1275,6 @@ class JAL(JTypeInstruction):
 
 
 class FENCE(FenceTypeInstruction):
-    def __init__(self):
-        super().__init__(mnemonic="fence")
-
     def behavior(
         self, architectural_state: RiscvArchitecturalState
     ) -> RiscvArchitecturalState:
@@ -1263,8 +1283,8 @@ class FENCE(FenceTypeInstruction):
 
 
 class CSRRW(CSRTypeInstruction):
-    def __init__(self, rd: int, csr: int, rs1: int):
-        super().__init__(rd, csr, rs1, mnemonic="csrrw")
+    funct3 = UInt3(0b001)
+    mnemonic = "csrrw"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1288,8 +1308,8 @@ class CSRRW(CSRTypeInstruction):
 
 
 class CSRRS(CSRTypeInstruction):
-    def __init__(self, rd: int, csr: int, rs1: int):
-        super().__init__(rd, csr, rs1, mnemonic="csrrs")
+    funct3 = UInt3(0b010)
+    mnemonic = "csrrs"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1313,8 +1333,8 @@ class CSRRS(CSRTypeInstruction):
 
 
 class CSRRC(CSRTypeInstruction):
-    def __init__(self, rd: int, csr: int, rs1: int):
-        super().__init__(rd, csr, rs1, mnemonic="csrrc")
+    funct3 = UInt3(0b011)
+    mnemonic = "csrrc"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1338,8 +1358,8 @@ class CSRRC(CSRTypeInstruction):
 
 
 class CSRRWI(CSRITypeInstruction):
-    def __init__(self, rd: int, csr: int, uimm: int):
-        super().__init__(rd, csr, uimm, mnemonic="csrrwi")
+    funct3 = UInt3(0b101)
+    mnemonic = "csrrwi"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1363,8 +1383,8 @@ class CSRRWI(CSRITypeInstruction):
 
 
 class CSRRSI(CSRITypeInstruction):
-    def __init__(self, rd: int, csr: int, uimm: int):
-        super().__init__(rd, csr, uimm, mnemonic="csrrsi")
+    funct3 = UInt3(0b110)
+    mnemonic = "csrrsi"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1389,8 +1409,8 @@ class CSRRSI(CSRITypeInstruction):
 
 
 class CSRRCI(CSRITypeInstruction):
-    def __init__(self, rd: int, csr: int, uimm: int):
-        super().__init__(rd, csr, uimm, mnemonic="csrrci")
+    funct3 = UInt3(0b111)
+    mnemonic = "csrrci"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1418,8 +1438,9 @@ class CSRRCI(CSRITypeInstruction):
 
 
 class MUL(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mul")
+    funct3 = UInt3(0b000)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "mul"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1451,8 +1472,9 @@ class MUL(RTypeInstruction):
 
 
 class MULH(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mulh")
+    funct3 = UInt3(0b001)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "mulh"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1486,8 +1508,9 @@ class MULH(RTypeInstruction):
 
 
 class MULHU(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mulhu")
+    funct3 = UInt3(0b011)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "mulhu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1521,8 +1544,10 @@ class MULHU(RTypeInstruction):
 
 
 class MULHSU(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="mulhsu")
+
+    funct3 = UInt3(0b010)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "mulhsu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1556,8 +1581,9 @@ class MULHSU(RTypeInstruction):
 
 
 class DIV(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="div")
+    funct3 = UInt3(0b100)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "div"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1594,8 +1620,9 @@ class DIV(RTypeInstruction):
 
 
 class DIVU(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="divu")
+    funct3 = UInt3(0b101)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "divu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1630,8 +1657,9 @@ class DIVU(RTypeInstruction):
 
 
 class REM(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="rem")
+    funct3 = UInt3(0b110)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "rem"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState
@@ -1670,8 +1698,9 @@ class REM(RTypeInstruction):
 
 
 class REMU(RTypeInstruction):
-    def __init__(self, rd: int, rs1: int, rs2: int):
-        super().__init__(rd, rs1, rs2, mnemonic="remu")
+    funct3 = UInt3(0b111)
+    funct7 = UInt7(0b0000001)
+    mnemonic = "remu"
 
     def behavior(
         self, architectural_state: RiscvArchitecturalState

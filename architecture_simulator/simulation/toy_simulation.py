@@ -13,7 +13,7 @@ from architecture_simulator.isa.toy.toy_instructions import (
 )
 from .simulation import Simulation
 from .runtime_errors import StepSequenceError
-from architecture_simulator.util.fixedint_12 import UInt12
+from architecture_simulator.util.custom_fixedints import UInt12
 from architecture_simulator.uarch.toy.SvgVisValues import SvgVisValues
 from architecture_simulator.util.integer_representations import (
     get_12_bit_representations,

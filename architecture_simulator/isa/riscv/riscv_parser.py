@@ -677,10 +677,10 @@ class RiscvParser(Parser):
             if isinstance(line_parsed, str):
                 # skip if instruction_parsed is a label, but do not skip ecall/ebreak
                 if line_parsed == "ecall":
-                    instructions.append(ECALL(imm=0, rs1=0, rd=0))
+                    instructions.append(ECALL())
                     address_count += ECALL.length
                 if line_parsed == "ebreak":
-                    instructions.append(EBREAK(imm=1, rs1=0, rd=0))
+                    instructions.append(EBREAK())
                     address_count += EBREAK.length
                 continue
             if (

@@ -4,6 +4,7 @@ import { computed } from "vue";
 
 import { useRiscvSimulationStore } from "@/js/riscv_simulation_store";
 import { riscvSettings } from "@/js/riscv_settings";
+import { valuesTooltipText } from "@/js/util";
 
 const simulationStore = useRiscvSimulationStore();
 
@@ -60,15 +61,6 @@ const tableValues = computed(() => {
     }
     return result;
 });
-
-function valuesTooltipText(entry) {
-    let values = "";
-    values += "binary: " + entry.values[0] + "\n";
-    values += "unsigned decimal: " + entry.values[1] + "\n";
-    values += "signed decimal: " + entry.values[3] + "\n";
-    values += "hexadecimal: " + entry.values[2];
-    return values;
-}
 </script>
 
 <template>

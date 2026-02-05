@@ -1,6 +1,9 @@
 from __future__ import annotations
 from typing import Optional, TYPE_CHECKING, Any
 
+from architecture_simulator.util.integer_representations import (
+    get_n_bit_representations,
+)
 from architecture_simulator.settings.settings import Settings
 from architecture_simulator.uarch.riscv.riscv_architectural_state import (
     RiscvArchitecturalState,
@@ -135,12 +138,15 @@ class RiscvSimulation(Simulation):
         """
         return self.state.register_file.reg_repr()
 
-    def get_instruction_memory_entries(self) -> list[tuple[tuple[int, str], str, str]]:
+    def get_instruction_memory_entries(
+        self,
+    ) -> list[tuple[tuple[int, str], str, str, tuple[str, str, str, str]]]:
         """Returns a list of the address (as int and as hex string),
         instruction and pipeline stage of the instruction for all instructions in the instruction memory.
 
         Returns:
-            list[tuple[str, str, str]]: List of ((int_address, hex_address), instruction, stage).
+            list[tuple[tuple[int, str], str, str, tuple[str, str, str, str]]]: List of ((int_address, hex_address),
+                instruction, stage, encodings as (bin, udec, hex, sdec)).
         """
         pipeline_stages_addresses: dict[int, str] = {}
         for pipeline_register in self.state.pipeline.pipeline_registers:
@@ -157,6 +163,12 @@ class RiscvSimulation(Simulation):
                     pipeline_stages_addresses[address]
                     if address in pipeline_stages_addresses
                     else ""
+                ),
+                get_n_bit_representations(
+                    int(
+                        self.state.instruction_memory.read_instruction(address).encode()
+                    ),
+                    32,
                 ),
             )
             for address, instruction in self.state.instruction_memory.get_representation()
