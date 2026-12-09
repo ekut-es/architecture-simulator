@@ -52,7 +52,7 @@ class Parser(ABC):
         for line_number, line in self.sanitized_program:
             try:
                 self.token_list.append(
-                    (line_number, line, self._pattern_line.parseString(line))
+                    (line_number, line, self._pattern_line.parse_string(line))
                 )
             except pp.ParseException:
                 raise ParserSyntaxException(line_number=line_number, line=line)

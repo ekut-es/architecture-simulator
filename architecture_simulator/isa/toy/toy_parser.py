@@ -35,11 +35,11 @@ class ToyParser(Parser):
 
     _pattern_label_declaration = _pattern_label("label") + _D_COL
 
-    _pattern_address_instruction = pp.oneOf(_address_mnemonics, caseless=True)(
+    _pattern_address_instruction = pp.one_of(_address_mnemonics, caseless=True)(
         "mnemonic"
     ) + (_pattern_value("address") ^ _pattern_label("label"))
 
-    _pattern_no_address_instruction = pp.oneOf(_no_address_mnemonics, caseless=True)(
+    _pattern_no_address_instruction = pp.one_of(_no_address_mnemonics, caseless=True)(
         "mnemonic"
     )
 
@@ -50,14 +50,14 @@ class ToyParser(Parser):
     _directives = ["text", "data"]
     _type_directives = ["word"]
 
-    _pattern_directive = pp.Group(_DOT + pp.oneOf(_directives)("directive"))
-    _pattern_type_directive = pp.Group(_DOT + pp.oneOf(_type_directives)("type"))
+    _pattern_directive = pp.Group(_DOT + pp.one_of(_directives)("directive"))
+    _pattern_type_directive = pp.Group(_DOT + pp.one_of(_type_directives)("type"))
 
     _pattern_variable_declaration = pp.Group(
         _pattern_label("name")
         + _D_COL
         + _pattern_type_directive("type")
-        + pp.delimitedList(_pattern_value, delim=",")("values")
+        + pp.DelimitedList(_pattern_value, delim=",")("values")
     )
 
     _pattern_line = (

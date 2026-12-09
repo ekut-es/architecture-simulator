@@ -95,12 +95,12 @@ class RiscvParser(Parser):
     _D_COL = pp.Literal(":").suppress()
     _PLUS = pp.Literal("+").suppress()
 
-    _pattern_directive = pp.Group(_DOT + pp.oneOf(_directives)("directive"))
+    _pattern_directive = pp.Group(_DOT + pp.one_of(_directives)("directive"))
 
-    _pattern_type_directive = pp.Group(_DOT + pp.oneOf(_type_directives)("type"))
+    _pattern_type_directive = pp.Group(_DOT + pp.one_of(_type_directives)("type"))
 
-    _pattern_register = pp.oneOf(list(_reg_mapping.keys())) | pp.Group(
-        "x" + pp.oneOf(_reg_numbers)
+    _pattern_register = pp.one_of(list(_reg_mapping.keys())) | pp.Group(
+        "x" + pp.one_of(_reg_numbers)
     )
 
     _pattern_label = pp.Word(pp.alphas + "_", pp.alphanums + "_")("label")
@@ -130,7 +130,7 @@ class RiscvParser(Parser):
         _pattern_label("name")
         + _D_COL
         + _pattern_type_directive("type")
-        + pp.delimitedList(_pattern_imm, delim=",")("values")
+        + pp.DelimitedList(_pattern_imm, delim=",")("values")
     )
 
     _pattern_string_declaration = pp.Group(
@@ -149,7 +149,7 @@ class RiscvParser(Parser):
 
     # R-Types
     _pattern_r_type_instruction = pp.Group(
-        pp.oneOf(_reg_reg_reg_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_reg_reg_reg_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("rd")
         + _COMMA
         + _pattern_register("rs1")
@@ -159,7 +159,7 @@ class RiscvParser(Parser):
 
     # I-Types, B-Types, S-Types
     _pattern_reg_reg_imm_instruction = pp.Group(
-        pp.oneOf(
+        pp.one_of(
             _normal_i_type_mnemonics
             + _mem_i_type_mnemonics
             + _b_type_mnemonics
@@ -175,7 +175,7 @@ class RiscvParser(Parser):
 
     # B-Types
     _pattern_b_type_instruction = pp.Group(
-        pp.oneOf(_b_type_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_b_type_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("reg1")
         + _COMMA
         + _pattern_register("reg2")
@@ -185,7 +185,7 @@ class RiscvParser(Parser):
 
     # I-Type-Memory-Instructions and S-Types
     _pattern_memory_instruction = pp.Group(
-        pp.oneOf(_mem_i_type_mnemonics + _s_type_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_mem_i_type_mnemonics + _s_type_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("reg1")
         + _COMMA
         + _pattern_imm("imm")
@@ -196,7 +196,7 @@ class RiscvParser(Parser):
 
     # Pseudo-I-Type-Memory-Instructions and la
     _pattern_memory_pseudo_instruction = pp.Group(
-        pp.oneOf(_mem_i_type_mnemonics + _mem_pseudo_mnemonics, caseless=True)(
+        pp.one_of(_mem_i_type_mnemonics + _mem_pseudo_mnemonics, caseless=True)(
             "mnemonic"
         )
         + _pattern_register("reg1")
@@ -206,7 +206,7 @@ class RiscvParser(Parser):
 
     # Pseudo-S-Types
     _pattern_s_pseudo_instruction = pp.Group(
-        pp.oneOf(_s_type_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_s_type_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("reg1")
         + _COMMA
         + _pattern_variable("variable")
@@ -224,7 +224,7 @@ class RiscvParser(Parser):
 
     # U-Types
     _pattern_u_type_instruction = pp.Group(
-        pp.oneOf(_u_type_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_u_type_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("rd")
         + _COMMA
         + _pattern_imm("imm")
@@ -240,7 +240,7 @@ class RiscvParser(Parser):
 
     # CSR-Types
     _pattern_reg_csr_reg_instruction = pp.Group(
-        pp.oneOf(_csr_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_csr_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("rd")
         + _COMMA
         + _pattern_imm("csr")
@@ -250,7 +250,7 @@ class RiscvParser(Parser):
 
     # CSRI-Types
     _pattern_reg_csr_imm_instruction = pp.Group(
-        pp.oneOf(_csr_i_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_csr_i_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("rd")
         + _COMMA
         + _pattern_imm("csr")
@@ -276,7 +276,7 @@ class RiscvParser(Parser):
 
     # mnemonic rd, rs pseudoinstructions
     _pattern_reg_reg_instruction = pp.Group(
-        pp.oneOf(_reg_reg_mnemonics, caseless=True)("mnemonic")
+        pp.one_of(_reg_reg_mnemonics, caseless=True)("mnemonic")
         + _pattern_register("rd")
         + _COMMA
         + _pattern_register("rs")
