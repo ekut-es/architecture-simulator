@@ -1,7 +1,6 @@
 import "./scss/styles.scss";
 import "./css/main.css";
 import "./css/splitjs.css";
-import architectureSimulatorPackageUrl from "../../dist/architecture_simulator-1.4.1-py3-none-any.whl";
 
 import { createApp } from "vue";
 
@@ -42,9 +41,7 @@ async function main() {
     globalSettings.loadingStatus = "Loading pyodide...";
     try {
         // load pyodide
-        const pyodide = await initializePyodide(
-            architectureSimulatorPackageUrl
-        );
+        const pyodide = await initializePyodide();
         // initialize stuff
         globalSettings.loadingStatus = "Initializing...";
         globalSettings.setSelectedIsa(getDefaultIsa());

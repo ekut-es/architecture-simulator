@@ -50,6 +50,8 @@ jobs:
           pip install build
       - name: Build package
         run: python -m build
+      - name: Collect python packages for the web UI
+        run: ./collect_wheels.sh
       - name: Use Node.js
         uses: actions/setup-node@v3
         with:

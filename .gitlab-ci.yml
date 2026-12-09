@@ -37,9 +37,11 @@ build_py:
   script:
     - pip install build
     - python -m build
+    - ./collect_wheels.sh
   artifacts:
     paths:
       - dist/*.whl
+      - dist/pyodide-packages/
       - tests/c_programs/*.s
 
 build_webgui:

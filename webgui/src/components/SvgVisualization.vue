@@ -1,6 +1,7 @@
 <!-- Shows a visualization and updates it according to the values of the simulation store. -->
 <script setup>
 import { ref, watchEffect } from "vue";
+import { useObjectUrl } from "@/js/util";
 
 /**
  * path: The path to the svg.
@@ -12,6 +13,11 @@ const props = defineProps(["path", "simulationStore"]);
  * The path to the svg.
  */
 const path = props.path;
+
+/**
+ * Blob URL of the svg, see useObjectUrl.
+ */
+const svgUrl = useObjectUrl(path);
 
 /**
  * The simulation store.
@@ -100,8 +106,9 @@ function svgShow(id, doShow) {
 
 <template>
     <object
+        v-if="svgUrl !== null"
         @load.once="svgLoaded"
-        :data="path"
+        :data="svgUrl"
         type="image/svg+xml"
         class="visualization"
     ></object>

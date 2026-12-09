@@ -6,10 +6,16 @@ This differs from the normal SvgVisualization.vue component because the five sta
  * but it has the riscv functions.
  */
 import { ref, watchEffect } from "vue";
+import { useObjectUrl } from "@/js/util";
 
 const props = defineProps(["path", "simulationStore"]);
 
 const path = props.path;
+
+/**
+ * Blob URL of the svg, see useObjectUrl.
+ */
+const svgUrl = useObjectUrl(path);
 
 const simulationStore = props.simulationStore;
 
@@ -155,8 +161,9 @@ function set_svg_marker_color(id, color) {
 
 <template>
     <object
+        v-if="svgUrl !== null"
         @load.once="svgLoaded"
-        :data="path"
+        :data="svgUrl"
         type="image/svg+xml"
         class="visualization"
     ></object>
