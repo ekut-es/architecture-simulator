@@ -36,11 +36,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Setup Pages
-        uses: actions/configure-pages@v3
+        uses: actions/configure-pages@v6
       - name: Set up Python
-        uses: actions/setup-python@v3
+        uses: actions/setup-python@v7
         with:
           python-version: '3.14'
       - name: Install dependencies
@@ -53,7 +53,7 @@ jobs:
       - name: Collect python packages for the web UI
         run: ./collect_wheels.sh
       - name: Use Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Build web UI
@@ -61,10 +61,10 @@ jobs:
           npm install
           npm run build-main-github
       - name: Upload a Build Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           # Artifact name
-          name: archsim-${{ matrix.runs-on }} # optional, default is artifact
+          name: archsim-wheel
           # A file, directory or wildcard pattern that describes what to upload
           path: dist/*.whl
       # - name: Release
@@ -73,10 +73,10 @@ jobs:
       #   with:
       #     files: dist/architecture_simulator-0.1.0-py3-none-any.whl
       - name: Upload pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # Upload webgui dist
           path: 'webgui/dist/'
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
