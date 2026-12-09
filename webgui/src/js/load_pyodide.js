@@ -1,4 +1,4 @@
-import { loadPyodide } from "pyodide";
+import { loadPyodide, version as pyodideVersion } from "pyodide";
 
 export let pyodide = null;
 
@@ -10,7 +10,7 @@ export let pyodide = null;
  */
 export async function initializePyodide(architectureSimulatorPackageUrl) {
     pyodide = await loadPyodide({
-        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
+        indexURL: `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
     });
     await pyodide.loadPackage("micropip");
     const micropip = pyodide.pyimport("micropip");
