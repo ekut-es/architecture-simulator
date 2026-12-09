@@ -5,7 +5,7 @@ stages:
 
 default:
   interruptible: false
-  image: python:3.10
+  image: python:3.14
   tags: [docker]
 
 # Change pip's cache directory to be inside the project directory since we can
