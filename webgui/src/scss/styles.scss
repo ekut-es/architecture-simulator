@@ -1,4 +1,4 @@
-$tooltip-max-width: 400px;
-
-@import "bootstrap/scss/bootstrap";
+@use "bootstrap/scss/bootstrap" with (
+    $tooltip-max-width: 400px
+);
 @import "bootstrap-icons/font/bootstrap-icons.css"

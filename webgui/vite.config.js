@@ -12,6 +12,14 @@ export default defineConfig({
         },
     },
     assetsInclude: ["**/*.whl"],
+    css: {
+        preprocessorOptions: {
+            scss: {
+                // Bootstrap's SCSS still uses deprecated Sass features
+                quietDeps: true,
+            },
+        },
+    },
     build: {
         rollupOptions: {
             output: {
