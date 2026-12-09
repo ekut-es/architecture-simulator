@@ -10,10 +10,23 @@ import { ref, onUnmounted } from "vue";
  */
 export function useObjectUrl(path) {
     const objectUrl = ref(null);
+    // the component may be unmounted before the fetch is done
+    let unmounted = false;
     fetch(path)
-        .then((response) => response.blob())
-        .then((blob) => (objectUrl.value = URL.createObjectURL(blob)));
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(`Failed to fetch ${path}: ${response.status}`);
+            }
+            return response.blob();
+        })
+        .then((blob) => {
+            if (!unmounted) {
+                objectUrl.value = URL.createObjectURL(blob);
+            }
+        })
+        .catch((error) => console.error(error));
     onUnmounted(() => {
+        unmounted = true;
         if (objectUrl.value !== null) {
             URL.revokeObjectURL(objectUrl.value);
         }

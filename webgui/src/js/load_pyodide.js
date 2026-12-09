@@ -24,6 +24,11 @@ const wheelUrls = Object.values(
  * @returns {PyodideInterface} The loaded pyodide interface.
  */
 export async function initializePyodide() {
+    if (wheelUrls.length === 0) {
+        throw new Error(
+            "No python packages found in dist/pyodide-packages, run build.sh first."
+        );
+    }
     pyodide = await loadPyodide({
         indexURL: pyodideUrl,
     });
