@@ -1,12 +1,14 @@
 <!-- An output field that works with any simulation store -->
 <script setup>
 import { computed } from "vue";
+import { useIsMobile } from "@/js/use_is_mobile";
 const props = defineProps([
     "simulationStore",
     "exitCode",
     "additionalMessageGetter",
 ]);
 const simulationStore = props.simulationStore;
+const isMobile = useIsMobile();
 
 /**
  * Contains error messages, status information on the simulation
@@ -47,7 +49,11 @@ let output = computed(() => {
 </script>
 
 <template>
-    <div class="archsim-default-border output-field" v-html="output"></div>
+    <div
+        class="archsim-default-border output-field"
+        :class="{ mobile: isMobile }"
+        v-html="output"
+    ></div>
 </template>
 
 <style scoped>
@@ -56,5 +62,10 @@ let output = computed(() => {
     padding: 0.5em;
     min-width: 15em;
     max-width: 20em;
+}
+
+/* use the full width in the mobile layout */
+.output-field.mobile {
+    max-width: none;
 }
 </style>

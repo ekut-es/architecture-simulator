@@ -27,7 +27,11 @@ const initialMessage = props.message;
 
 const tooltipElement = ref(null);
 let tooltipObject = null;
-onMounted(() => {
+
+/**
+ * Creates the tooltip object with the current options.
+ */
+function createTooltip() {
     let options = {
         trigger: "hover click focus",
     };
@@ -35,7 +39,19 @@ onMounted(() => {
         options = { ...options, ...props.options };
     }
     tooltipObject = new Tooltip(tooltipElement.value, options);
-});
+}
+
+onMounted(createTooltip);
+
+// bootstrap can't change the options of a tooltip, so it has to be recreated
+watch(
+    () => props.options,
+    () => {
+        tooltipObject.dispose();
+        createTooltip();
+        tooltipObject.setContent({ ".tooltip-inner": props.message });
+    }
+);
 
 onBeforeUnmount(() => {
     tooltipObject.hide();

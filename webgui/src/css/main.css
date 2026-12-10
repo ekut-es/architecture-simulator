@@ -9,6 +9,8 @@
 
 body {
     height: 100vh;
+    /* excludes the browser bars on mobile devices */
+    height: 100dvh;
     margin: 0;
     overflow: hidden;
 }

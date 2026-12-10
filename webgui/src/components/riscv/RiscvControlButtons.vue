@@ -5,9 +5,13 @@ import { computed, watch } from "vue";
 import { useRiscvSimulationStore } from "@/js/riscv_simulation_store";
 import { useEditorStore } from "@/js/editor_store";
 import { riscvSettings } from "@/js/riscv_settings";
+import { useIsMobile, useIsMobileLandscape } from "@/js/use_is_mobile";
+import MobileMoreMenu from "../MobileMoreMenu.vue";
 
 const simulationStore = useRiscvSimulationStore();
 const editorStore = useEditorStore(simulationStore, "riscv");
+const isMobile = useIsMobile();
+const isMobileLandscape = useIsMobileLandscape();
 
 /**
  * Whether the simulation can not be started in the current state.
@@ -59,7 +63,7 @@ watch(
 </script>
 
 <template>
-    <div class="wrapper">
+    <div class="wrapper" :class="{ vertical: isMobileLandscape }">
         <button
             @click="simulationStore.runSimulation()"
             :disabled="disableRun"
@@ -100,6 +104,7 @@ watch(
         <button
             @click="editorStore.clickFileSelector()"
             :disabled="disableUpload"
+            v-show="!isMobile"
             id="upload-button"
             class="btn btn-secondary me-1"
             title="upload"
@@ -108,12 +113,19 @@ watch(
         </button>
         <button
             @click="editorStore.saveTextAsFile()"
+            v-show="!isMobile"
             id="download-button"
             class="btn btn-secondary me-1"
             title="download"
         >
             <i class="bi bi-file-earmark-arrow-down"></i>
         </button>
+        <!-- On small screens, upload and download are moved into a dropdown -->
+        <MobileMoreMenu
+            v-if="isMobile"
+            :editor-store="editorStore"
+            :disable-upload="disableUpload"
+        />
     </div>
 </template>
 
@@ -124,5 +136,16 @@ watch(
 button {
     font-size: 1.5rem;
     padding: 0px 6px;
+}
+
+/* landscape mode: vertical bar on the left side */
+.wrapper.vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.wrapper.vertical > button {
+    margin-right: 0 !important;
 }
 </style>
