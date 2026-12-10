@@ -1,4 +1,6 @@
-# Architecture Simulator
+<img src="webgui/public/openarchsim.svg" alt="OpenArchSim logo" width="128" align="right">
+
+# OpenArchSim – Open Architecture Simulator
 
 This repository contains a modular computer architecture simulator designed for education, which provides a visualization of the processor internals while executing machine code instructions.
 The simulator is implemented in python and can be executed on the command line or in a web browser with the help of [pyodide](https://github.com/pyodide/pyodide).

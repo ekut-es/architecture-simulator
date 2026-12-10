@@ -1,11 +1,14 @@
 <script setup>
 import { globalSettings } from "@/js/global_settings";
+// favicon.svg recolored to match the header
+import logoUrl from "@/img/logo_header.svg";
 </script>
 
 <template>
     <header id="header" class="archsim-main-bg px-2">
-        <div id="page-heading" class="h1 mb-0 col-auto">
-            {{ globalSettings.selectedIsaName }} Simulator
+        <img id="header-logo" :src="logoUrl" alt="OpenArchSim logo" />
+        <div id="page-heading" class="h3 mb-0 col-auto">
+            OpenArchSim: {{ globalSettings.selectedIsaName }}
         </div>
         <div class="col-auto ms-auto">
             <button
@@ -26,7 +29,12 @@ import { globalSettings } from "@/js/global_settings";
     background-color: var(--main-accent-color);
     color: white;
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+}
+
+#header-logo {
+    height: 2.25rem;
+    margin-right: 0.5rem;
 }
 
 #help-button {

@@ -1,4 +1,11 @@
 @use "bootstrap/scss/bootstrap" with (
-    $tooltip-max-width: 400px
+    $tooltip-max-width: 400px,
+    // theme colors matching the header (--main-accent-color) and the logo
+    $primary: #3949ab,
+    $danger: #c8243f,
+    $success: #1f9d50,
+    $warning: #f6b318,
+    // the colored buttons only contain icons, for which WCAG requires 3:1
+    $min-contrast-ratio: 3
 );
 @import "bootstrap-icons/font/bootstrap-icons.css"

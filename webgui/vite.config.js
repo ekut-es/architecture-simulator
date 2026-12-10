@@ -34,7 +34,7 @@ export default defineConfig({
         VitePWA({
             registerType: "autoUpdate",
             pwaAssets: {
-                image: "public/casim.svg",
+                image: "public/openarchsim.svg",
                 // the logo is too detailed for a favicon, public/favicon.svg
                 // and public/favicon.ico are used instead (see index.html)
                 preset: {
@@ -47,8 +47,8 @@ export default defineConfig({
                 includeHtmlHeadLinks: false,
             },
             manifest: {
-                name: "Architecture Simulator",
-                short_name: "Archsim",
+                name: "Open Architecture Simulator",
+                short_name: "OpenArchSim",
                 description:
                     "Simulator for the RISC-V and Toy architectures, running in the browser",
                 theme_color: "#ffffff",
