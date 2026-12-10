@@ -24,8 +24,23 @@ const checked = setting.value;
         :checked="checked"
         v-model="setting"
     />
-    <label class="btn btn-outline-primary" :for="baseId" :title="title">
+    <label class="btn toggle-button" :for="baseId" :title="title">
         <i v-if="icon" class="bi d-lg-none" :class="icon"></i>
         <span :class="{ 'd-none d-lg-inline': icon }"><slot></slot></span>
     </label>
 </template>
+
+<style scoped>
+/* not selected: light blue, selected: dark blue, both lighter than the control bar */
+.toggle-button {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #5c6bc0;
+    --bs-btn-border-color: #5c6bc0;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #45519f;
+    --bs-btn-hover-border-color: #5c6bc0;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #303a8c;
+    --bs-btn-active-border-color: #5c6bc0;
+}
+</style>

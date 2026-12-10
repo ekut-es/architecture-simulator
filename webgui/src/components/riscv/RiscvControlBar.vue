@@ -3,7 +3,7 @@
 import { computed } from "vue";
 import RiscvElementToggle from "./RiscvElementToggle.vue";
 import RiscvControlButtons from "./RiscvControlButtons.vue";
-import RiscvVisSelect from "./RiscvVisSelect.vue";
+import RiscvVisToggle from "./RiscvVisToggle.vue";
 import PerformanceMetrics from "../PerformanceMetrics.vue";
 import NavBrand from "../NavBrand.vue";
 import { useRiscvSimulationStore } from "@/js/riscv_simulation_store";
@@ -41,7 +41,7 @@ let additionalMessageGetter = () => {
         <NavBrand :class="'me-' + gapClass" />
         <RiscvControlButtons />
         <RiscvElementToggle v-show="!isMobile" class="ms-3" />
-        <RiscvVisSelect v-show="!isMobile" class="ms-auto me-3" />
+        <RiscvVisToggle v-show="!isMobile" class="ms-auto me-3" />
         <PerformanceMetrics
             :simulation-store="simulationStore"
             :additional-message-getter
@@ -73,10 +73,12 @@ let additionalMessageGetter = () => {
 .help-button,
 .performance-metrics {
     font-size: 1.5rem;
+    color: white;
 }
 
 #nav-bar {
-    background-color: var(--nav-bg-color);
+    background-color: var(--main-accent-color);
+    color: white;
     display: flex;
     justify-content: space-between;
     align-items: center;

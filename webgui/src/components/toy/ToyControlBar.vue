@@ -54,10 +54,12 @@ const gapClass = computed(() => (isMobile.value ? "2" : "3"));
 .help-button,
 .performance-metrics {
     font-size: 1.5rem;
+    color: white;
 }
 
 #nav-bar {
-    background-color: var(--nav-bg-color);
+    background-color: var(--main-accent-color);
+    color: white;
     display: flex;
     justify-content: space-between;
 }

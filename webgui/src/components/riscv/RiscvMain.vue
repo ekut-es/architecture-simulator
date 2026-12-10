@@ -46,7 +46,7 @@ const mobileTabs = computed(() => {
         tabs.push({
             key: "Instruction Cache",
             label: "I-Cache",
-            icon: "bi-database",
+            icon: "bi-journal-code",
         });
     }
     return tabs;

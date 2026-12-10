@@ -34,7 +34,7 @@ const props = defineProps({ tabs: Array, vertical: Boolean });
 <style scoped>
 .mobile-tabs {
     display: flex;
-    background-color: var(--nav-bg-color);
+    background-color: var(--tab-bar-bg-color);
     border-top: 1px solid var(--bs-border-color);
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }

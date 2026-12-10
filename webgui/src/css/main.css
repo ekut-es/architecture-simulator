@@ -1,7 +1,8 @@
 :root {
     --main-accent-color: #252d73;
+    --uni-red-color: #a51e37; /* as in favicon.svg */
     --main-bg-color: #f5f5f5;
-    --nav-bg-color: #dee2e6;
+    --tab-bar-bg-color: #dee2e6;
     --highlight-color: #f4f312;
     --content-margin: 1em;
     --cache-hit-color: rgb(30, 197, 30);

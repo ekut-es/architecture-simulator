@@ -2,7 +2,7 @@
 <script setup>
 import { globalSettings } from "@/js/global_settings";
 import { useIsMobile } from "@/js/use_is_mobile";
-// favicon.svg recolored to match the accent color
+// white version of favicon.svg, the background is added via css
 import logoUrl from "@/img/logo_header.svg";
 
 const isMobile = useIsMobile();
@@ -34,7 +34,7 @@ const isMobile = useIsMobile();
     height: 2.4rem;
     padding: 0.25rem;
     border-radius: 0.375rem;
-    background-color: var(--main-accent-color);
+    background-color: var(--uni-red-color);
 }
 
 .logo.small {
@@ -46,12 +46,13 @@ const isMobile = useIsMobile();
     flex-direction: column;
     margin-left: 0.5rem;
     line-height: 1.1;
-    color: var(--main-accent-color);
+    color: white;
     white-space: nowrap;
 }
 
 .product {
     font-size: 0.8rem;
+    opacity: 0.8;
 }
 
 .isa {
