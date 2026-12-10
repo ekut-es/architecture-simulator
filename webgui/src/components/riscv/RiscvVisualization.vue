@@ -92,9 +92,8 @@ function set_svg_colour_plain(id, color) {
 function set_svg_text_complex_right_align(id, str) {
     svg.value.getElementById(id).firstChild.nextSibling.style.fontSize = "15px";
     svg.value.getElementById(id).firstChild.nextSibling.textContent = str;
-    svg.value
-        .getElementById(id)
-        .firstChild.nextSibling.setAttribute("text-anchor", "end");
+    svg.value.getElementById(id).firstChild.nextSibling.style.textAnchor =
+        "end";
 }
 
 /**set_svg_text_complex_right_align
@@ -105,9 +104,8 @@ function set_svg_text_complex_right_align(id, str) {
 function set_svg_text_complex_left_align(id, str) {
     svg.value.getElementById(id).firstChild.nextSibling.style.fontSize = "15px";
     svg.value.getElementById(id).firstChild.nextSibling.textContent = str;
-    svg.value
-        .getElementById(id)
-        .firstChild.nextSibling.setAttribute("text-anchor", "start");
+    svg.value.getElementById(id).firstChild.nextSibling.style.textAnchor =
+        "start";
 }
 
 /**set_svg_text_complex_right_align
@@ -118,9 +116,8 @@ function set_svg_text_complex_left_align(id, str) {
 function set_svg_text_complex_middle_align(id, str) {
     svg.value.getElementById(id).firstChild.nextSibling.style.fontSize = "15px";
     svg.value.getElementById(id).firstChild.nextSibling.textContent = str;
-    svg.value
-        .getElementById(id)
-        .firstChild.nextSibling.setAttribute("text-anchor", "middle");
+    svg.value.getElementById(id).firstChild.nextSibling.style.textAnchor =
+        "middle";
 }
 
 /**
