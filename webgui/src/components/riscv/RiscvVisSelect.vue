@@ -30,7 +30,8 @@ watch(
 
 <template>
     <div>
-        Visualization:
+        <!-- the label doesn't fit into the control bar on tablets -->
+        <span class="d-none d-lg-inline me-1">Visualization:</span>
         <select
             v-model="riscvSettings.visContainerSelection.value"
             aria-label="Select the element to be displayed on the right side"

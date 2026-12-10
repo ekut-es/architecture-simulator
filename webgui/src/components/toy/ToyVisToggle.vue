@@ -12,6 +12,8 @@ import { toySettings } from "@/js/toy_settings";
         <ToggleButton
             v-model="toySettings.showVisualization.value"
             base-id="toy-toggle-visualization"
+            icon="bi-cpu"
+            title="Processor"
             >Processor
         </ToggleButton>
     </div>

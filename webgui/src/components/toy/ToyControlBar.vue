@@ -5,28 +5,22 @@ import ToyElementToggle from "./ToyElementToggle.vue";
 import ToyControlButtons from "./ToyControlButtons.vue";
 import ToyVisToggle from "./ToyVisToggle.vue";
 import PerformanceMetrics from "../PerformanceMetrics.vue";
+import NavBrand from "../NavBrand.vue";
 import { useToySimulationStore } from "@/js/toy_simulation_store";
-import { useIsMobile, useIsMobileLandscape } from "@/js/use_is_mobile";
+import { useIsMobile } from "@/js/use_is_mobile";
 
 const simulationStore = useToySimulationStore();
 const isMobile = useIsMobile();
-const isMobileLandscape = useIsMobileLandscape();
 
-// the metrics and settings icons are right-aligned (or at the bottom in landscape mode)
-const metricsClass = computed(() => {
-    if (isMobileLandscape.value) {
-        return "mt-auto mb-2";
-    }
-    return isMobile.value ? "ms-auto me-3" : "me-3";
-});
+// the metrics and settings icons are right-aligned
+const metricsClass = computed(() => (isMobile.value ? "ms-auto me-2" : "me-3"));
+// smaller gaps on smartphones
+const gapClass = computed(() => (isMobile.value ? "2" : "3"));
 </script>
 
 <template>
-    <nav
-        id="nav-bar"
-        class="py-1 px-2"
-        :class="{ vertical: isMobileLandscape }"
-    >
+    <nav id="nav-bar" class="py-1 px-2">
+        <NavBrand :class="'me-' + gapClass" />
         <ToyControlButtons />
         <ToyElementToggle v-show="!isMobile" class="ms-3" />
         <ToyVisToggle v-show="!isMobile" class="ms-auto me-3" />
@@ -43,25 +37,28 @@ const metricsClass = computed(() => {
         >
             <i class="bi bi-gear-fill"></i>
         </button>
+        <button
+            class="archsim-icon-button help-button"
+            :class="'ms-' + gapClass"
+            title="help"
+            data-bs-toggle="modal"
+            data-bs-target="#help-modal"
+        >
+            <i class="bi bi-question-circle-fill"></i>
+        </button>
     </nav>
 </template>
 
 <style scoped>
 .settings-button,
+.help-button,
 .performance-metrics {
     font-size: 1.5rem;
 }
 
 #nav-bar {
-    background-color: var(--bs-secondary-bg);
+    background-color: var(--nav-bg-color);
     display: flex;
     justify-content: space-between;
-}
-/* landscape mode: vertical bar on the left side */
-#nav-bar.vertical {
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    padding-left: calc(0.5rem + env(safe-area-inset-left, 0px)) !important;
 }
 </style>

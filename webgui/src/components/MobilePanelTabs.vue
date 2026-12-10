@@ -1,8 +1,5 @@
 <!-- Tab bar at the bottom of the screen for selecting the displayed panel in the mobile layout. -->
 <script setup>
-// favicon.svg recolored to match the header
-import logoUrl from "@/img/logo_header.svg";
-
 /**
  * The key of the currently selected tab.
  */
@@ -20,13 +17,6 @@ const props = defineProps({ tabs: Array, vertical: Boolean });
         :class="{ vertical }"
         aria-label="Select the displayed element"
     >
-        <!-- the header is hidden in landscape mode, so logo and help are shown here -->
-        <img
-            v-if="vertical"
-            class="logo"
-            :src="logoUrl"
-            alt="OpenArchSim logo"
-        />
         <button
             v-for="tab in tabs"
             :key="tab.key"
@@ -38,22 +28,13 @@ const props = defineProps({ tabs: Array, vertical: Boolean });
             <i class="bi" :class="tab.icon"></i>
             <span class="label">{{ tab.label }}</span>
         </button>
-        <button
-            v-if="vertical"
-            class="archsim-icon-button help-button"
-            title="help"
-            data-bs-toggle="modal"
-            data-bs-target="#help-modal"
-        >
-            <i class="bi bi-question-circle-fill"></i>
-        </button>
     </nav>
 </template>
 
 <style scoped>
 .mobile-tabs {
     display: flex;
-    background-color: var(--bs-secondary-bg);
+    background-color: var(--nav-bg-color);
     border-top: 1px solid var(--bs-border-color);
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -108,20 +89,5 @@ const props = defineProps({ tabs: Array, vertical: Boolean });
 
 .vertical .mobile-tab.active {
     box-shadow: inset 3px 0 0 var(--main-accent-color);
-}
-
-.logo {
-    height: 2rem;
-    margin: 0.4rem auto;
-    padding: 0.2rem;
-    border-radius: 0.3rem;
-    background-color: var(--main-accent-color);
-}
-
-.help-button {
-    margin-top: auto;
-    padding: 0.4rem 0;
-    color: var(--main-accent-color);
-    font-size: 1.5rem;
 }
 </style>

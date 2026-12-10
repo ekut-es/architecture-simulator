@@ -5,13 +5,12 @@ import { computed, watch } from "vue";
 import { useRiscvSimulationStore } from "@/js/riscv_simulation_store";
 import { useEditorStore } from "@/js/editor_store";
 import { riscvSettings } from "@/js/riscv_settings";
-import { useIsMobile, useIsMobileLandscape } from "@/js/use_is_mobile";
+import { useIsMobile } from "@/js/use_is_mobile";
 import MobileMoreMenu from "../MobileMoreMenu.vue";
 
 const simulationStore = useRiscvSimulationStore();
 const editorStore = useEditorStore(simulationStore, "riscv");
 const isMobile = useIsMobile();
-const isMobileLandscape = useIsMobileLandscape();
 
 /**
  * Whether the simulation can not be started in the current state.
@@ -63,7 +62,7 @@ watch(
 </script>
 
 <template>
-    <div class="wrapper" :class="{ vertical: isMobileLandscape }">
+    <div class="wrapper" :class="{ compact: isMobile }">
         <button
             @click="simulationStore.runSimulation()"
             :disabled="disableRun"
@@ -138,14 +137,12 @@ button {
     padding: 0px 6px;
 }
 
-/* landscape mode: vertical bar on the left side */
-.wrapper.vertical {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+/* smartphones: less padding so that all buttons fit */
+.wrapper.compact button {
+    padding: 0px 4px;
 }
 
-.wrapper.vertical > button {
-    margin-right: 0 !important;
+.wrapper.compact > button {
+    margin-right: 2px !important;
 }
 </style>

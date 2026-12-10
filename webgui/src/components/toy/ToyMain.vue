@@ -110,7 +110,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <!-- control bar, content and tabs: stacked, or side by side in landscape mode -->
+    <!-- control bar, content and tabs: stacked, or the tabs on the right in landscape mode -->
     <div class="main-layout" :class="{ landscape: isMobileLandscape }">
         <ToyControlBar />
 
@@ -169,8 +169,15 @@ onUnmounted(() => {
     flex-direction: column;
 }
 
+/* the control bar spans the whole width, the tabs are on the right */
 .main-layout.landscape {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.main-layout.landscape > :first-child {
+    grid-column: 1 / -1;
 }
 
 #toy-main-content-container {
