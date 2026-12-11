@@ -201,7 +201,21 @@ function textContainerSizeLimits(direction) {
 // Recreate the split with the new minimum size when the columns change.
 const programColumn = ref(null);
 const stateColumn = ref(null);
-const columnResizeObserver = new ResizeObserver(() => split?.recreateSplit());
+
+const columnWidths = new WeakMap();
+const columnResizeObserver = new ResizeObserver((entries) => {
+    let widthChanged = false;
+    for (const entry of entries) {
+        const width = entry.borderBoxSize[0].inlineSize;
+        if (columnWidths.get(entry.target) !== width) {
+            columnWidths.set(entry.target, width);
+            widthChanged = true;
+        }
+    }
+    if (widthChanged) {
+        split?.recreateSplit();
+    }
+});
 watch([showCode, showProgramColumn, showStateColumn], () =>
     nextTick(() => split?.recreateSplit())
 );

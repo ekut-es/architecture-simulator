@@ -86,8 +86,12 @@ export class ArchsimSplit {
             snapOffset: 0,
         };
         let sizes = [50, 50];
-        if (this.lastSizes !== null && this.lastDirection === direction) {
-            sizes = this.lastSizes;
+        if (this.lastDirection === direction) {
+            if (this.lastSizes !== null) {
+                sizes = this.lastSizes;
+            }
+        } else {
+            this.lastMinPercent = null;
         }
         this.isFixed = false;
         if (this.sizeLimitsGetter !== null) {
