@@ -1,6 +1,6 @@
-<!-- A table that holds both instructions and data for RISC-V -->
+<!-- A table that holds the instruction memory for RISC-V -->
 <script setup>
-import { computed, watchEffect, ref, watch, onMounted } from "vue";
+import { watchEffect, ref, watch, onMounted } from "vue";
 
 import CurrentInstructionArrow from "../CurrentInstructionArrow.vue";
 
@@ -12,20 +12,6 @@ const table = ref(null);
 const followCheckbox = ref(null);
 
 const simulationStore = useRiscvSimulationStore();
-
-// An array that we can nicely iterate over in the template
-const dataMemoryEntries = computed(() => {
-    const result = [];
-    for (const entry of simulationStore.dataMemoryEntries) {
-        result.push({
-            hexAdress: entry[0][1],
-            value: entry[1][riscvSettings.memoryRepresentation.value],
-            values: entry[1],
-            doHighlight: simulationStore.hasStarted && entry[2],
-        });
-    }
-    return result;
-});
 
 const instructionMemoryEntries = ref(null);
 // The row index of the current instruction
@@ -94,7 +80,7 @@ watch(
 <template>
     <div class="wrapper">
         <div class="header">
-            <span class="archsim-text-element-heading">Memory </span>
+            <span class="archsim-text-element-heading">Instruction Memory</span>
             <label class="ms-auto" for="riscv-follow-current-instruction">
                 <input
                     ref="followCheckbox"
@@ -118,8 +104,7 @@ watch(
                         <th style="min-width: 10em">Value</th>
                     </tr>
                 </thead>
-                <tbody id="riscv-uni-memory-table-body">
-                    <!-- Instruction memory entries -->
+                <tbody id="riscv-instruction-memory-table-body">
                     <template v-for="entry in instructionMemoryEntries">
                         <tr
                             :class="{
@@ -151,19 +136,6 @@ watch(
                             </td>
                         </tr>
                     </template>
-                    <!-- Data memory entries -->
-                    <tr v-for="entry of dataMemoryEntries">
-                        <td>{{ entry.hexAdress }}</td>
-                        <td
-                            :title="valuesTooltipText(entry)"
-                            :class="[
-                                { highlight: entry.doHighlight },
-                                'text-end',
-                            ]"
-                        >
-                            {{ entry.value }}
-                        </td>
-                    </tr>
                 </tbody>
             </table>
         </div>
@@ -179,15 +151,11 @@ watch(
 .table-wrapper {
     overflow-y: auto;
 }
-.highlight {
-    background-color: var(--highlight-color) !important;
-}
-
 .nowrap {
     white-space: nowrap;
 }
 
-#riscv-uni-memory-table-body > tr > td:nth-child(1) {
+#riscv-instruction-memory-table-body > tr > td:nth-child(1) {
     text-align: right;
 }
 

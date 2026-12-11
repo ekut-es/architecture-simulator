@@ -9,28 +9,25 @@ import { riscvSettings } from "@/js/riscv_settings";
     <div
         class="btn-group"
         role="group"
-        aria-label="Toggle visibility of display elements on the left side"
+        aria-label="Toggle visibility of the columns on the left side"
     >
         <ToggleButton
             v-model="riscvSettings.showInput.value"
             base-id="riscv-toggle-input"
-            icon="bi-code-slash"
-            title="Input"
-            >Input</ToggleButton
+            title="Code"
+            >Code</ToggleButton
         >
         <ToggleButton
-            v-model="riscvSettings.showMemory.value"
-            base-id="riscv-toggle-memory"
-            icon="bi-memory"
-            title="Memory"
-            >Memory</ToggleButton
+            v-model="riscvSettings.showProgram.value"
+            base-id="riscv-toggle-program"
+            title="Instruction memory and output"
+            >Instructions/Output</ToggleButton
         >
         <ToggleButton
-            v-model="riscvSettings.showRegistersOutput.value"
-            base-id="riscv-toggle-registers-output"
-            icon="bi-list-ol"
-            title="Registers/Output"
-            >Registers/Output
-        </ToggleButton>
+            v-model="riscvSettings.showState.value"
+            base-id="riscv-toggle-state"
+            title="Registers and data memory"
+            >Registers/Data</ToggleButton
+        >
     </div>
 </template>

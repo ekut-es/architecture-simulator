@@ -1,9 +1,10 @@
 import { ref } from "vue";
 
 /**
- * Matches smartphones in portrait mode (below bootstrap's md breakpoint).
+ * Matches smartphones and tablets in portrait mode. The columns of the desktop
+ * layout need about 1000px, so iPads in landscape mode and laptops are excluded.
  */
-const portraitQuery = window.matchMedia("(max-width: 767.98px)");
+const portraitQuery = window.matchMedia("(max-width: 1023.98px)");
 
 /**
  * Matches smartphones in landscape mode. The width limit excludes desktop

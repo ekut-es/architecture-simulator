@@ -16,8 +16,17 @@ export class ArchsimSplit {
      * @param {Node} container Container of the split. Must already be a flex container, otherwise the split won't work.
      * @param {Node} firstElement First element that should be resizable
      * @param {Node} secondElement Second element that should be resizable
+     * @param {function(string): {min: number, max: number}} [sizeLimitsGetter] Optional
+     *      function that returns the minimum and maximum size of the first element in px
+     *      for the given direction ("horizontal" or "vertical"). max may be Infinity.
+     *      It is called whenever the split is (re)created.
      */
-    constructor(container, firstElement, secondElement) {
+    constructor(
+        container,
+        firstElement,
+        secondElement,
+        sizeLimitsGetter = null
+    ) {
         /**
          * Whether the split is currently activated.
          */
@@ -26,6 +35,21 @@ export class ArchsimSplit {
         this.container = container;
         this.firstElement = firstElement;
         this.secondElement = secondElement;
+        this.sizeLimitsGetter = sizeLimitsGetter;
+        /**
+         * The sizes (in percent) and direction of the last split that was not fixed,
+         * so that the user's choice survives recreating the split.
+         */
+        this.lastSizes = null;
+        this.lastDirection = null;
+        /**
+         * The minimum size of the first element (in percent) of the last split that was not fixed.
+         */
+        this.lastMinPercent = null;
+        /**
+         * Whether the split can't be moved because the first element has a fixed size.
+         */
+        this.isFixed = false;
         // bind this to handleResize so that we can use it in an event listener
         // and so we can destroy the event listener later
         this.handleResize = this.handleResize.bind(this);
@@ -52,25 +76,59 @@ export class ArchsimSplit {
             return;
         }
 
-        if (window.innerWidth < window.innerHeight) {
-            // Vertical split
+        const direction =
+            window.innerWidth < window.innerHeight ? "vertical" : "horizontal";
+        if (direction === "vertical") {
             this.container.classList.add("flex-column");
-            this.splitInstance = Split(
-                ["#" + this.firstElement.id, "#" + this.secondElement.id],
-                {
-                    direction: "vertical",
-                    snapOffset: 0,
-                }
-            );
-        } else {
-            // Horizontal split
-            this.splitInstance = Split(
-                ["#" + this.firstElement.id, "#" + this.secondElement.id],
-                {
-                    snapOffset: 0,
-                }
-            );
         }
+        const options = {
+            direction: direction,
+            snapOffset: 0,
+        };
+        let sizes = [50, 50];
+        if (this.lastSizes !== null && this.lastDirection === direction) {
+            sizes = this.lastSizes;
+        }
+        this.isFixed = false;
+        if (this.sizeLimitsGetter !== null) {
+            const limits = this.sizeLimitsGetter(direction);
+            // 100 is the default of split.js
+            options.minSize = [limits.min, 100];
+            options.maxSize = [limits.max, Infinity];
+            const containerSize =
+                direction === "vertical"
+                    ? this.container.clientHeight
+                    : this.container.clientWidth;
+            // converts px to percent, the first element also contains half of the gutter (default: 10px)
+            const toPercent = (size) =>
+                Math.min(((size + 5) / containerSize) * 100, 100);
+            const minPercent = toPercent(limits.min);
+            if (limits.max !== Infinity) {
+                // The first element can't use more space, so the split can't be moved.
+                // The user's choice (lastSizes) is kept for later.
+                const maxPercent = toPercent(limits.max);
+                sizes = [maxPercent, 100 - maxPercent];
+                this.isFixed = true;
+            } else {
+                // Enlarge the first element if needed. split.js would do this as well,
+                // but without shrinking the second element accordingly.
+                // If the first element had its minimum size, it keeps following it,
+                // e.g. it shrinks when elements are hidden.
+                const wasAtMinimum =
+                    this.lastMinPercent !== null &&
+                    sizes[0] <= this.lastMinPercent + 0.5;
+                if (sizes[0] < minPercent || wasAtMinimum) {
+                    sizes = [minPercent, 100 - minPercent];
+                }
+                this.lastMinPercent = minPercent;
+            }
+        }
+        options.sizes = sizes;
+        this.splitInstance = Split(
+            ["#" + this.firstElement.id, "#" + this.secondElement.id],
+            options
+        );
+        this.lastDirection = direction;
         this.isActive = true;
     }
 
@@ -80,10 +138,24 @@ export class ArchsimSplit {
      */
     destroySplit() {
         if (this.isActive) {
+            if (!this.isFixed) {
+                this.lastSizes = this.splitInstance.getSizes();
+            }
             this.splitInstance.destroy();
             this.splitInstance = null;
             this.container.classList.remove("flex-column");
             this.isActive = false;
+        }
+    }
+
+    /**
+     * Recreates the split, e.g. because the minimum size changed.
+     * Does not do anything if the split is not active.
+     */
+    recreateSplit() {
+        if (this.isActive) {
+            this.destroySplit();
+            this.createSplit();
         }
     }
 
@@ -93,6 +165,11 @@ export class ArchsimSplit {
      */
     handleResize() {
         if (!this.isActive) {
+            return;
+        }
+        if (this.sizeLimitsGetter !== null) {
+            // the size limits in px has to be checked against the new size
+            this.recreateSplit();
             return;
         }
         if (

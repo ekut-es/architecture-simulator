@@ -8,9 +8,12 @@ export const riscvSettings = {
     memoryRepresentation: ref("3"),
     pipelineMode: ref("single_stage_pipeline"),
     dataHazardDetection: ref(true),
+    // column with the code, hidden automatically when the simulation starts
     showInput: ref(true),
-    showMemory: ref(true),
-    showRegistersOutput: ref(true),
+    // column with instruction memory and output
+    showProgram: ref(true),
+    // column with registers and data memory
+    showState: ref(true),
     followCurrentInstruction: ref(true),
     dataCache: ref({
         enable: false,

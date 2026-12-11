@@ -1,6 +1,6 @@
+<!-- The output field of RISC-V with a heading -->
 <script setup>
 import OutputField from "../OutputField.vue";
-import RiscvRegisterTable from "./RiscvRegisterTable.vue";
 
 import { useRiscvSimulationStore } from "@/js/riscv_simulation_store";
 
@@ -10,8 +10,6 @@ const additionalMessageGetter = () => simulationStore.output;
 
 <template>
     <div class="wrapper">
-        <span class="archsim-text-element-heading">Registers</span>
-        <RiscvRegisterTable class="registers" />
         <span class="archsim-text-element-heading">Output</span>
         <OutputField
             class="output"
@@ -28,17 +26,10 @@ const additionalMessageGetter = () => simulationStore.output;
     flex-direction: column;
 }
 
-.registers,
-.output {
+/* use the width of the column (more specific than the rule in OutputField) */
+.wrapper .output {
+    flex: 1 1 auto;
     overflow-y: auto;
-}
-
-.registers {
-    flex: 0 1 auto;
-    margin-bottom: 0.5em;
-}
-
-.output {
-    flex: 1 0 8em;
+    max-width: none;
 }
 </style>

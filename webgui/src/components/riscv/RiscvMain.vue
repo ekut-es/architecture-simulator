@@ -1,11 +1,13 @@
 <!-- The main component for riscv. -->
 <script setup>
-import { onUnmounted, ref, watch, computed } from "vue";
+import { nextTick, onUnmounted, ref, watch, computed } from "vue";
 
 import RiscvControlBar from "./RiscvControlBar.vue";
 import CodeEditor from "../CodeEditor.vue";
-import RiscvMemoryTable from "./RiscvMemoryTable.vue";
-import RiscvRegistersOutput from "./RiscvRegistersOutput.vue";
+import RiscvInstructionMemoryTable from "./RiscvInstructionMemoryTable.vue";
+import RiscvDataMemoryTable from "./RiscvDataMemoryTable.vue";
+import RiscvRegisters from "./RiscvRegisters.vue";
+import RiscvOutput from "./RiscvOutput.vue";
 import RiscvVisualization from "./RiscvVisualization.vue";
 import CacheView from "./CacheView.vue";
 import MobilePanelTabs from "../MobilePanelTabs.vue";
@@ -84,18 +86,37 @@ watch(
     }
 );
 
-const showInput = computed(() =>
+// Desktop layout: three columns that can be toggled: the code (hidden
+// automatically when the simulation starts), the program column (instruction
+// memory, output) and the state column (registers, data memory).
+const showCode = computed(() =>
     isMobile.value ? activeTab.value === "input" : riscvSettings.showInput.value
 );
-const showMemory = computed(() =>
+const showInstructionMemory = computed(() =>
     isMobile.value
         ? activeTab.value === "memory"
-        : riscvSettings.showMemory.value
+        : riscvSettings.showProgram.value
 );
-const showRegistersOutput = computed(() =>
+const showOutput = computed(() =>
     isMobile.value
         ? activeTab.value === "registers"
-        : riscvSettings.showRegistersOutput.value
+        : riscvSettings.showProgram.value
+);
+const showRegisters = computed(() =>
+    isMobile.value
+        ? activeTab.value === "registers"
+        : riscvSettings.showState.value
+);
+const showDataMemory = computed(() =>
+    isMobile.value
+        ? activeTab.value === "memory"
+        : riscvSettings.showState.value
+);
+const showProgramColumn = computed(
+    () => showInstructionMemory.value || showOutput.value
+);
+const showStateColumn = computed(
+    () => showRegisters.value || showDataMemory.value
 );
 const visSelection = computed(() =>
     isMobile.value
@@ -113,7 +134,7 @@ let split = null;
 
 // Values that are needed for controlling the split
 const textContainerPopulated = computed(
-    () => showInput.value || showMemory.value || showRegistersOutput.value
+    () => showCode.value || showProgramColumn.value || showStateColumn.value
 );
 
 const visualizationsContainerPopulated = computed(() =>
@@ -141,20 +162,68 @@ watch(enableSplit, (enable) => {
     }
 });
 
+/**
+ * Returns the size limits of the text container for the split: the minimum is the
+ * width all visible columns need without being cut off. If no visible column can
+ * grow (the editor is hidden), more width would only be empty space.
+ * @param {string} direction direction of the split
+ * @returns {{min: number, max: number}} size limits in px
+ */
+function textContainerSizeLimits(direction) {
+    if (direction === "vertical") {
+        return { min: 100, max: Infinity }; // defaults of split.js
+    }
+    const container = textContentContainer.value;
+    const containerStyle = getComputedStyle(container);
+    const visibleColumns = [...container.children].filter(
+        (element) => getComputedStyle(element).display !== "none"
+    );
+    let width =
+        parseFloat(containerStyle.paddingLeft) +
+        parseFloat(containerStyle.paddingRight) +
+        parseFloat(containerStyle.columnGap) *
+            Math.max(visibleColumns.length - 1, 0);
+    let canGrow = false;
+    for (const column of visibleColumns) {
+        const style = getComputedStyle(column);
+        // growing columns (the editor) have a minimum width, the others don't shrink
+        if (parseFloat(style.flexGrow) > 0) {
+            width += parseFloat(style.minWidth);
+            canGrow = true;
+        } else {
+            width += column.getBoundingClientRect().width;
+        }
+    }
+    width = Math.ceil(width);
+    return { min: width, max: canGrow ? Infinity : width };
+}
+
+// Recreate the split with the new minimum size when the columns change.
+const programColumn = ref(null);
+const stateColumn = ref(null);
+const columnResizeObserver = new ResizeObserver(() => split?.recreateSplit());
+watch([showCode, showProgramColumn, showStateColumn], () =>
+    nextTick(() => split?.recreateSplit())
+);
+
 // Create an ArchsimSplit and activate it if desired.
 onMounted(() => {
     split = new ArchsimSplit(
         mainContentContainer.value,
         textContentContainer.value,
-        visualizationsContainer.value
+        visualizationsContainer.value,
+        textContainerSizeLimits
     );
     if (enableSplit.value) {
         split.createSplit();
     }
+    columnResizeObserver.observe(programColumn.value);
+    columnResizeObserver.observe(stateColumn.value);
 });
 
 // destroy the split when unmounting
 onUnmounted(() => {
+    columnResizeObserver.disconnect();
     split.destroyObject();
 });
 </script>
@@ -180,13 +249,30 @@ onUnmounted(() => {
                     class="editor"
                     :simulation-store="simulationStore"
                     isa-name="riscv"
-                    v-show="showInput"
+                    v-show="showCode"
                 />
-                <RiscvMemoryTable class="memory" v-show="showMemory" />
-                <RiscvRegistersOutput
-                    class="reg-output"
-                    v-show="showRegistersOutput"
-                />
+                <div
+                    ref="programColumn"
+                    class="column program-column"
+                    v-show="showProgramColumn"
+                >
+                    <RiscvInstructionMemoryTable
+                        class="instruction-memory"
+                        v-show="showInstructionMemory"
+                    />
+                    <RiscvOutput class="output" v-show="showOutput" />
+                </div>
+                <div
+                    ref="stateColumn"
+                    class="column state-column"
+                    v-show="showStateColumn"
+                >
+                    <RiscvRegisters class="registers" v-show="showRegisters" />
+                    <RiscvDataMemoryTable
+                        class="data-memory"
+                        v-show="showDataMemory"
+                    />
+                </div>
             </div>
             <div
                 :class="{ 'flex-grow-1': !textContainerPopulated }"
@@ -294,14 +380,43 @@ onUnmounted(() => {
     overflow: auto;
 }
 
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+/* the editor takes the free space, the other columns keep their width */
 .editor {
+    flex: 1 1 auto;
     min-width: 20em;
 }
 
-.memory,
-.reg-output {
+.program-column,
+.state-column {
     flex: 0 0 auto;
-    overflow: hidden;
+}
+
+/* min-height: 0 allows the tables to shrink and scroll instead of the whole pane */
+.instruction-memory {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.output {
+    flex: 0 0 9em;
+}
+
+.registers {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* keeps its height (at most 40%), the registers shrink instead */
+.data-memory {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: 40%;
 }
 
 /* Mobile layout: the single visible element fills the screen. */
@@ -313,11 +428,32 @@ onUnmounted(() => {
     padding: 0.5em;
 }
 
+/* the tabs select single elements, so the columns are dissolved */
+.mobile #riscv-text-content-container {
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+.mobile .column {
+    display: contents;
+}
+
 .mobile .editor,
-.mobile .memory,
-.mobile .reg-output {
-    flex: 1 1 auto;
+.mobile .instruction-memory,
+.mobile .data-memory,
+.mobile .registers {
+    flex: 1 1 0;
     min-width: 0;
+    max-height: none;
+}
+
+/* registers before output in the registers tab */
+.mobile .registers {
+    order: 1;
+}
+
+.mobile .output {
+    order: 2;
 }
 
 .mobile #riscv-visualizations-container {

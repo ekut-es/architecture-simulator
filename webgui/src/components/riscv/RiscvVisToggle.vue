@@ -60,7 +60,6 @@ watch(
         <ToggleButton
             v-model="showProcessor"
             base-id="riscv-toggle-vis-processor"
-            icon="bi-cpu"
             title="Processor"
             >Processor</ToggleButton
         >
@@ -71,7 +70,6 @@ watch(
             "
             v-model="showDataCache"
             base-id="riscv-toggle-vis-data-cache"
-            icon="bi-database"
             title="Data Cache"
             >D-Cache</ToggleButton
         >
@@ -82,7 +80,6 @@ watch(
             "
             v-model="showInstructionCache"
             base-id="riscv-toggle-vis-instruction-cache"
-            icon="bi-journal-code"
             title="Instruction Cache"
             >I-Cache</ToggleButton
         >
