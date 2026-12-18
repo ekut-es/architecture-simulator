@@ -217,9 +217,13 @@ onMounted(() => {
             }
 
             // Make an array of the replacement status for each set (for PLRU trees)
+            // Dont use a for each loop here as that would create borrowed proxies that would get destroyed
+            // by garbage collection even though the parent proxy (props.cacheEntries) is still alive...
             replacementStatus.value = [];
-            for (const set of props.cacheEntries.sets) {
-                replacementStatus.value.push(set.replacement_status);
+            for (let i = 0; i < props.cacheEntries.sets.length; i++) {
+                replacementStatus.value.push(
+                    props.cacheEntries.sets[i].replacement_status
+                );
             }
         },
         { immediate: true }
