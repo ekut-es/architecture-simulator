@@ -197,3 +197,6 @@ class InstructionMemoryCacheSystem(InstructionMemorySystem):
             )
             for i in range(self.cache.num_words_in_block)
         ]
+
+    def get_instruction_memory(self):
+        return self.instruction_memory
