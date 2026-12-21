@@ -41,21 +41,21 @@ cd architecture-simulator
 - Linux / WSL / macOS
 - VSCode as editor
 - [install pyenv (tutorial)](https://k0nze.dev/posts/install-pyenv-venv-vscode/)
-- install Python 3.10 via pyenv
+- install Python 3.14 via pyenv
 - install nvm
 - install nodejs/npm
-- set Python versions to 3.10.8
+- set Python versions to 3.14
 - initialize and activate venv
 - install development requirements
 - install pre-commit hooks
 - install package in editable mode and package dependencies
 
 ```bash
-pyenv install 3.10.8
+pyenv install 3.14
 nvm install v22
 git clone https://github.com/ekut-es/architecture-simulator.git
 cd architecture-simulator
-pyenv local 3.10.8
+pyenv local 3.14
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
