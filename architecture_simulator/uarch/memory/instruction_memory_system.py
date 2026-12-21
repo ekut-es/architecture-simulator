@@ -102,6 +102,7 @@ class InstructionMemorySystem(ABC, Generic[T]):
         """
         return None
 
+    @abstractmethod
     def get_instruction_memory(self) -> InstructionMemory:
         """Returns the instruction memory.
 
