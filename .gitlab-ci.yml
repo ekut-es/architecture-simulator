@@ -61,6 +61,7 @@ build_webgui:
 
 test:
   stage: test
+  needs: []
   extends: .python-job
   script:
     - pip install pytest mypy
