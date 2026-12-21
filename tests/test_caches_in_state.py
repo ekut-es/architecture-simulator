@@ -189,6 +189,41 @@ End: nop"""
             str(simulation.state.performance_metrics.instruction_count),
         )
 
+    def test_get_entries(self):
+        # test that get_instruction_memory_entries does not access the cache
+        test_code = """nop
+nop
+nop"""
+
+        simulation = RiscvSimulation(
+            state=RiscvArchitecturalState(
+                instruction_memory=InstructionMemoryCacheSystem(
+                    InstructionMemory(), 0, 1, 4, RiscvPerformanceMetrics()
+                )
+            )
+        )
+
+        simulation.get_instruction_memory_entries()
+        self.assertEqual(
+            simulation.state.instruction_memory.get_cache_stats()["accesses"], "0"
+        )
+
+        simulation.load_program(test_code)
+        simulation.get_instruction_memory_entries()
+        self.assertEqual(
+            simulation.state.instruction_memory.get_cache_stats()["accesses"], "0"
+        )
+
+        simulation.run()
+        self.assertEqual(
+            simulation.state.instruction_memory.get_cache_stats()["accesses"], "3"
+        )
+
+        simulation.get_instruction_memory_entries()
+        self.assertEqual(
+            simulation.state.instruction_memory.get_cache_stats()["accesses"], "3"
+        )
+
     def test_data_cache1(self):
         test_code = """.data
 my_data_arr: .word 0,1,2,3,4,5,6,7,8,9
@@ -344,8 +379,7 @@ add x0, x0, x0
             )
         )
 
-        simulation.load_program(
-            """
+        simulation.load_program("""
 li x1, 0x4000
 
 li x2, 80
@@ -355,8 +389,7 @@ li x2, 160
 sw x2, 16(x1)
 
 lw x3, 8(x1)
-"""
-        )
+""")
         simulation.run()
         self.assertEqual(simulation.state.register_file.registers[3], 80)
 

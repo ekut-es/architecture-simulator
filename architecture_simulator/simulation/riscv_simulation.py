@@ -151,9 +151,9 @@ class RiscvSimulation(Simulation):
         pipeline_stages_addresses: dict[int, str] = {}
         for pipeline_register in self.state.pipeline.pipeline_registers:
             if pipeline_register.address_of_instruction is not None:
-                pipeline_stages_addresses[
-                    pipeline_register.address_of_instruction
-                ] = pipeline_register.abbreviation
+                pipeline_stages_addresses[pipeline_register.address_of_instruction] = (
+                    pipeline_register.abbreviation
+                )
 
         return [
             (
@@ -164,9 +164,12 @@ class RiscvSimulation(Simulation):
                     if address in pipeline_stages_addresses
                     else ""
                 ),
+                # access the instruction memory of the instruction memory system because we dont want to read from the cache
                 get_n_bit_representations(
                     int(
-                        self.state.instruction_memory.read_instruction(address).encode()
+                        self.state.instruction_memory.get_instruction_memory()
+                        .read_instruction(address)
+                        .encode()
                     ),
                     32,
                 ),

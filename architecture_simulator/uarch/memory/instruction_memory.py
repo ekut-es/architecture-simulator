@@ -9,7 +9,6 @@ from architecture_simulator.uarch.memory.instruction_memory_system import (
     InstructionMemorySystem,
 )
 
-
 T = TypeVar("T", bound=Instruction)
 
 
@@ -121,6 +120,9 @@ class InstructionMemory(InstructionMemorySystem, Generic[T]):
             bool: Whether there is an instruction at the given address.
         """
         return address in self.instructions
+
+    def get_instruction_memory(self):
+        return self
 
 
 @dataclass

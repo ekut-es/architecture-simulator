@@ -6,6 +6,7 @@ from architecture_simulator.isa.instruction import Instruction
 
 if TYPE_CHECKING:
     from architecture_simulator.uarch.memory.cache import CacheRepr
+    from architecture_simulator.uarch.memory.instruction_memory import InstructionMemory
 
 
 T = TypeVar("T", bound=Instruction)
@@ -100,3 +101,10 @@ class InstructionMemorySystem(ABC, Generic[T]):
             Optional[CacheRepr]: An object used to visualize the cache content, or None if not overridden.
         """
         return None
+
+    def get_instruction_memory(self) -> InstructionMemory:
+        """Returns the instruction memory.
+
+        Returns:
+            InstructionMemory: The instruction memory used by the system.
+        """
