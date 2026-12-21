@@ -13,10 +13,10 @@ RUN adduser -D -u ${UID} -G ${UNAME} -s /bin/${SHELL} ${UNAME}
 USER $UNAME
 
 WORKDIR /usr/src/app
-COPY --chown=${UNAME}:${UNAME} requirements-dev.txt ./
+COPY --chown=${UNAME}:${UNAME} pyproject.toml ./
 COPY --chown=${UNAME}:${UNAME} package.json ./
 COPY --chown=${UNAME}:${UNAME} package-lock.json ./
-RUN pip install -r requirements-dev.txt
+RUN pip install --upgrade pip && pip install --group dev
 RUN npm install
 
 EXPOSE 4173

@@ -5,6 +5,18 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = ["pyparsing","fixedint","prompt-toolkit"]
 
+[dependency-groups]
+dev = [
+    "autoflake==2.4.0",
+    "black==26.10.1",
+    "build==1.6.1",
+    "mypy==2.4.1",
+    "pip-tools==7.7.0",
+    "pre-commit==4.7.0",
+    "pyodide-py==314.0.8",
+    "pytest==9.2.0",
+]
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"

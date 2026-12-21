@@ -46,8 +46,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
-          pip install build
+          pip install --group dev
       - name: Build package
         run: python -m build
       - name: Collect python packages for the web UI
